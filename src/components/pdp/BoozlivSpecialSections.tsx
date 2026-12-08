@@ -35,7 +35,7 @@ const PLAYLIST_EPISODES: VideoEpisode[] = [
     episodeNumber: 1,
     badge: 'EPISODE 1',
     duration: '08:20',
-    title: 'Understanding Fatty Liver - Dr. Consultation',
+    title: 'Understanding Liver Health - Dr. Consultation',
     subtitle: 'Early signs of sluggish metabolism and lifestyle factors.',
     description:
       'A clinical overview of early liver-wellness signs and how an Ayurvedic liver-support formulation supports liver health.',

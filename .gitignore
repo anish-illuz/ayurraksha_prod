@@ -105,3 +105,9 @@ public/AyurRaksha_Product_Catalogue_Export.xlsx
 /scripts/run-acf-parser-test.mjs
 /scripts/test-acf-parsers.mts
 
+
+# Hostinger API token (local deploy only — never commit)
+.env.hostinger
+
+# Staging build env (contains live-ish keys); never commit
+.env

@@ -84,6 +84,12 @@ export const PRODUCT_FORMATS = [
   { name: 'Ayurvedic Soaps', slug: 'soap' },
 ];
 
+// Staging flag, inlined at build time. Set NEXT_PUBLIC_IS_STAGING=1 on the
+// staging Hostinger Node app so that build emits noindex/nofollow, skips
+// analytics, and tags every created order. Unset on production — all the
+// branches below no-op there.
+export const IS_STAGING = process.env.NEXT_PUBLIC_IS_STAGING === '1';
+
 export const SITE_CONFIG = {
   name: 'AyurRaksha Online',
   legalName: 'VPrime Innovations',

@@ -63,6 +63,12 @@ const nextConfig = {
             key: 'Permissions-Policy',
             value: 'camera=(), microphone=(), geolocation=()',
           },
+          // Staging builds set NEXT_PUBLIC_IS_STAGING=1, so this header is
+          // baked into the staging bundle only and keeps search engines off
+          // the host (complements the noindex meta tag from layout.tsx).
+          ...(process.env.NEXT_PUBLIC_IS_STAGING === '1'
+            ? [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }]
+            : []),
         ],
       },
       {

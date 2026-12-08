@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { Trash2, Plus, Minus, ArrowRight, Copy, Check, Sparkles, Tag, ShieldCheck } from 'lucide-react';
 import { ComboProduct } from '@/types/combo';
 import { trackComboEvent } from '@/lib/comboAnalytics';
+import { SITE_CONFIG } from '@/data/siteConfig';
 
 interface ComboCartSummaryProps {
   comboCart: Record<number, number>;
@@ -29,7 +30,7 @@ export const ComboCartSummary: React.FC<ComboCartSummaryProps> = ({
   className = '',
   isMobileDrawer = false,
   comboName = 'AYURRAKSHA — SKIN CARE COMBO',
-  comboUrl = 'https://www.ayurrakshaonline.com/combo-builder',
+  comboUrl = `${SITE_CONFIG.domain.replace(/\/$/, '')}/combo-builder`,
 }) => {
   const [copied, setCopied] = useState(false);
 

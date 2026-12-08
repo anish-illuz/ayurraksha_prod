@@ -4,6 +4,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Sparkles, MessageSquare, ArrowRight, CheckCircle2, ChevronDown, Tag, Droplets, Footprints, Wind, HeartPulse, type LucideIcon } from 'lucide-react';
+import { SITE_CONFIG } from '@/data/siteConfig';
 import { ComboHero } from '@/components/combo-builder/ComboHero';
 import { ComboVideoSection } from '@/components/combo-builder/ComboVideoSection';
 import { ComboConcernSelector } from '@/components/combo-builder/ComboConcernSelector';
@@ -283,7 +284,7 @@ export const DynamicComboBuilder: React.FC<DynamicComboBuilderProps> = ({
     router.push('/checkout');
   };
 
-  const comboUrl = `https://www.ayurrakshaonline.com/combo-builder/${config.slug}`;
+  const comboUrl = `${SITE_CONFIG.domain.replace(/\/$/, '')}/combo-builder/${config.slug}`;
 
   return (
     <div className="bg-[#FAF9F5] min-h-screen text-[#26352D] pb-32 lg:pb-16 font-sans">

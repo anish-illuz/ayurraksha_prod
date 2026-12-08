@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { ShoppingBag, ChevronUp, X } from 'lucide-react';
 import { ComboProduct } from '@/types/combo';
 import { ComboCartSummary } from './ComboCartSummary';
+import { SITE_CONFIG } from '@/data/siteConfig';
 
 interface ComboMobileStickyBarProps {
   comboCart: Record<number, number>;

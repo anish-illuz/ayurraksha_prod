@@ -10,7 +10,7 @@ import { OrderAttributionTracker } from '@/components/OrderAttributionTracker';
 import { AnalyticsScripts } from '@/components/AnalyticsScripts';
 import { MetaPixel } from '@/components/MetaPixel';
 import { TawkTo } from '@/components/TawkTo';
-import { SITE_CONFIG } from '@/data/siteConfig';
+import { SITE_CONFIG, IS_STAGING } from '@/data/siteConfig';
 
 const ExitIntentDiscountModal = dynamic(
   () => import('@/components/ExitIntentDiscountModal').then((mod) => mod.ExitIntentDiscountModal)
@@ -58,17 +58,26 @@ export const metadata: Metadata = {
       { url: '/favicon.png', type: 'image/png' },
     ],
   },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      'max-video-preview': -1,
-      'max-image-preview': 'large',
-      'max-snippet': -1,
-    },
-  },
+  robots: IS_STAGING
+    ? {
+        index: false,
+        follow: false,
+        googleBot: {
+          index: false,
+          follow: false,
+        },
+      }
+    : {
+        index: true,
+        follow: true,
+        googleBot: {
+          index: true,
+          follow: true,
+          'max-video-preview': -1,
+          'max-image-preview': 'large',
+          'max-snippet': -1,
+        },
+      },
   alternates: {
     canonical: SITE_CONFIG.domain,
   },

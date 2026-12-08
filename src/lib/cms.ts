@@ -2,7 +2,11 @@ import { Product, ProductAcf } from '@/types/product';
 import { getAllProducts, getProductBySlug, SLUG_ALIASES } from './products';
 import { matchRecommendedProducts } from './recommendedProducts';
 
-const CMS_DOMAIN = 'https://cms.ayurrakshaonline.com';
+// Overridable via NEXT_PUBLIC_WORDPRESS_URL (inlined at build, safe in both
+// client and server code). Staging and live both point at the live CMS so
+// staging shows real products/prices; a future dedicated staging CMS is a
+// single env-var change, no code edit.
+const CMS_DOMAIN = process.env.NEXT_PUBLIC_WORDPRESS_URL || 'https://cms.ayurrakshaonline.com';
 const STORE_API = `${CMS_DOMAIN}/wp-json/wc/store/v1`;
 
 // SLUG_ALIASES (bundle slug -> CMS post_name) lives in lib/products.ts so

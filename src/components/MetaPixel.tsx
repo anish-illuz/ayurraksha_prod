@@ -4,6 +4,7 @@ import React, { useEffect, useRef } from 'react';
 import Script from 'next/script';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { META_PIXEL_ID } from '@/lib/metaPixel';
+import { IS_STAGING } from '@/data/siteConfig';
 
 /**
  * MetaPixel Component for Next.js App Router
@@ -38,6 +39,10 @@ export const MetaPixel: React.FC = () => {
       }
     }
   }, [pathname, searchParams]);
+
+  // No production Meta Pixel events from staging: test purchases would pollute
+  // the live pixel's conversion data.
+  if (IS_STAGING) return null;
 
   if (!pixelId) return null;
 

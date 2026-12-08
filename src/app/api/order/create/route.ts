@@ -7,7 +7,7 @@ import {
   comboDiscountRupees,
 } from '@/lib/comboPricing';
 import { resolveItemVariant } from '@/lib/orderItemResolution';
-import { SITE_CONFIG } from '@/data/siteConfig';
+import { SITE_CONFIG, IS_STAGING } from '@/data/siteConfig';
 
 const WORDPRESS_BASE = process.env.WORDPRESS_API_URL || process.env.NEXT_PUBLIC_WORDPRESS_URL || 'https://cms.ayurrakshaonline.com';
 const WORDPRESS_STORE_API = `${WORDPRESS_BASE}/wp-json/wc/store/v1`;
@@ -474,6 +474,11 @@ export async function POST(req: Request) {
         : 'Direct (Storefront)';
 
     const formattedNote = [
+      // Staging orders are test traffic that must never be fulfilled or
+      // dispatched. The tag is the first token in the note so it is visible
+      // at the top of every WooCommerce order screen; staging test orders
+      // are trashed via the CMS REST API after verification.
+      IS_STAGING ? '[STAGING TEST ORDER - DO NOT FULFILL]' : '',
       enhancedNote ? `Notes & Discounts: ${enhancedNote}` : '',
       `Order Items: ${itemManifest.join(', ')}`,
       `Payment Mode: ${paymentMethod === 'cod' ? 'Cash on Delivery (COD)' : 'Prepaid Online (Razorpay)'}`,

@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Script from 'next/script';
+import { IS_STAGING } from '@/data/siteConfig';
 
 /**
  * AnalyticsScripts Component
@@ -19,6 +20,10 @@ const GTM_CONTAINER_ID = 'GTM-K9BMR9S';
 export const AnalyticsScripts: React.FC = () => {
   const gtmId = process.env.NEXT_PUBLIC_GTM_ID || GTM_CONTAINER_ID;
   const ga4Id = process.env.NEXT_PUBLIC_GA4_ID;
+
+  // Staging must not fire production GTM/GA4 containers: test traffic would
+  // pollute the live analytics properties.
+  if (IS_STAGING) return null;
 
   return (
     <>

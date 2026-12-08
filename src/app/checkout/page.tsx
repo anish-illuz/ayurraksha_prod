@@ -223,7 +223,12 @@ export default function CheckoutPage() {
       return;
     }
 
-    const key = razorpayConfig?.key || 'rzp_live_kWyXoOFkrDjUBk';
+    const key = razorpayConfig?.key;
+    if (!key) {
+      setErrorMessage('Payment gateway is not configured. Please try again in a few seconds.');
+      setIsProcessing(false);
+      return;
+    }
 
     const options = {
       key: key,

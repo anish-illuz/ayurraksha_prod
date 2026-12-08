@@ -8,6 +8,8 @@
  * 4. Safe browser guards (SSR-safe, React 18/19 compatible)
  */
 
+import { IS_STAGING } from '@/data/siteConfig';
+
 export const META_PIXEL_ID =
   process.env.NEXT_PUBLIC_META_PIXEL_ID || '3646833112247628';
 
@@ -180,6 +182,10 @@ export function trackMetaEvent(
   userData: MetaUserData = {},
   explicitEventId?: string
 ): string {
+  // Staging must not emit Meta events (pixel or Conversions API): test
+  // purchases and cart activity would pollute the live pixel's data.
+  if (IS_STAGING) return '';
+
   const eventId = explicitEventId || generateEventId(eventName.toLowerCase().replace(/[^a-z0-9]/g, ''));
 
   // 1. Client-side Meta Pixel with eventID

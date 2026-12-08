@@ -169,7 +169,9 @@ export async function fetchCmsProductReviews(productId: number, limit = 6): Prom
       ? data.map(mapReview).filter((r): r is PdpReview => r !== null)
       : [];
     const deduped = dedupeReviews(rows, limit);
-    noReviewsCache.set(productId, Date.now());
+    // Cache ONLY the "this product genuinely has no reviews" outcome, so a
+    // review-less product stops hammering the CMS without making a product
+    // that HAS reviews alternate between populated and empty every TTL.
     if (deduped.length === 0) noReviewsCache.set(productId, Date.now());
     return deduped;
   } catch {

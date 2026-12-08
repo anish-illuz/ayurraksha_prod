@@ -123,19 +123,16 @@ export const BoozlivBestsellerCard: React.FC<BoozlivBestsellerCardProps> = ({
           </Link>
         </h3>
 
-        {/* Rating row (live review count) - hidden when the live CMS
-            reports no reviews, so the card never shows "0.0 (0)". */}
-        {product.reviewCount > 0 && (
-          <div className="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs text-charcoal">
-            <div className="flex items-center text-botanical font-bold gap-1">
-              <Star size={12} className="fill-botanical text-botanical flex-shrink-0" />
-              <span>{(product.rating || 0).toFixed(1)}</span>
-            </div>
-            <span className="text-stone-600 font-semibold text-[11px] sm:text-xs">
-              ({product.reviewCount})
-            </span>
+        {/* Rating row (live review count); review-less products show 0.0 (0). */}
+        <div className="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs text-charcoal">
+          <div className="flex items-center text-botanical font-bold gap-1">
+            <Star size={12} className="fill-botanical text-botanical flex-shrink-0" />
+            <span>{(product.rating || 0).toFixed(1)}</span>
           </div>
-        )}
+          <span className="text-stone-600 font-semibold text-[11px] sm:text-xs">
+            ({product.reviewCount})
+          </span>
+        </div>
 
         {/* Pack selector: both options, 60-day featured/default */}
         {p30 || p60 ? (

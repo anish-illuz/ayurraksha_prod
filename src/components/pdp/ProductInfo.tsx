@@ -98,15 +98,13 @@ export const ProductInfo: React.FC<ProductInfoProps> = ({ product }) => {
 
       {/* Rating with Verified Reviews Count (Desktop only). The count is the
           live WooCommerce review total from the CMS - no hardcoded default.
-          Hidden entirely when the product has no live reviews. */}
-      {product.reviewCount > 0 && (
-        <div className="hidden lg:flex items-center gap-2.5">
-          <RatingStars rating={product.rating} reviewCount={product.reviewCount} size={15} showText={false} />
-          <span className="text-xs text-charcoal font-semibold">
-            {product.rating} ({product.reviewCount} verified reviews)
-          </span>
-        </div>
-      )}
+          Review-less products show 0 (0 verified reviews). */}
+      <div className="hidden lg:flex items-center gap-2.5">
+        <RatingStars rating={product.rating} reviewCount={product.reviewCount} size={15} showText={false} />
+        <span className="text-xs text-charcoal font-semibold">
+          {product.rating} ({product.reviewCount} verified reviews)
+        </span>
+      </div>
 
       {/* Short Summary Description (Desktop only) - live CMS Product Short
           Description; rendered only when the backend field has content. */}

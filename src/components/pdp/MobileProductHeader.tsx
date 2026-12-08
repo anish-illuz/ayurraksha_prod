@@ -54,16 +54,13 @@ export const MobileProductHeader: React.FC<MobileProductHeaderProps> = ({ produc
       </h1>
 
       {/* Rating & Review Count - live WooCommerce review total from the CMS;
-          no hardcoded default. Hidden entirely when the product has no live
-          reviews so the PDP never shows "0 (0 reviews)". */}
-      {product.reviewCount > 0 && (
-        <div className="flex items-center gap-2 mb-2.5">
-          <RatingStars rating={product.rating} reviewCount={product.reviewCount} size={15} showText={false} />
-          <span className="text-xs sm:text-sm text-charcoal font-semibold">
-            {product.rating} ({product.reviewCount} reviews)
-          </span>
-        </div>
-      )}
+          no hardcoded default. Review-less products show 0 (0 reviews). */}
+      <div className="flex items-center gap-2 mb-2.5">
+        <RatingStars rating={product.rating} reviewCount={product.reviewCount} size={15} showText={false} />
+        <span className="text-xs sm:text-sm text-charcoal font-semibold">
+          {product.rating} ({product.reviewCount} reviews)
+        </span>
+      </div>
 
       {/* Key Benefit Summary - live CMS excerpt (16px, solid black) */}
       {product.shortDescription && (

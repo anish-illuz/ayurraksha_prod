@@ -123,11 +123,19 @@ export default async function ProductDetailPage({ params }: PageProps) {
       '@type': 'Brand',
       name: 'AyurRaksha',
     },
-    aggregateRating: {
-      '@type': 'AggregateRating',
-      ratingValue: product.rating.toString(),
-      reviewCount: product.reviewCount.toString(),
-    },
+    // AggregateRating is only valid when the product actually has live CMS
+    // reviews. Emitting ratingValue "0" / reviewCount "0" is invalid schema
+    // and would mislead search engines, so for a review-less product the
+    // whole block is omitted.
+    ...(product.reviewCount > 0
+      ? {
+          aggregateRating: {
+            '@type': 'AggregateRating',
+            ratingValue: product.rating.toString(),
+            reviewCount: product.reviewCount.toString(),
+          },
+        }
+      : {}),
     offers: {
       '@type': 'Offer',
       url: `${SITE_CONFIG.domain}/product/${product.slug}/`,

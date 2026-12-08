@@ -120,13 +120,19 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           <Link href={`/product/${product.slug}`} onClick={handleCardSelect}>{product.name}</Link>
         </h3>
 
-        {/* Rating & Concern Row: ★ 4.8 (840) | Liver Wellness */}
+        {/* Rating & Concern Row: ★ 4.8 (840) | Liver Wellness. The rating
+            figures come from the live CMS; a product with no live reviews
+            shows the concern tag only, never "★ 0.0 (0)". */}
         <div className="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs text-charcoal">
-          <div className="flex items-center text-botanical font-bold gap-1">
-            <Star size={12} className="fill-botanical text-botanical flex-shrink-0" />
-            <span>{product.rating.toFixed(1)}</span>
-          </div>
-          <span className="text-stone-600 font-semibold text-[11px] sm:text-xs">({product.reviewCount})</span>
+          {product.reviewCount > 0 && (
+            <>
+              <div className="flex items-center text-botanical font-bold gap-1">
+                <Star size={12} className="fill-botanical text-botanical flex-shrink-0" />
+                <span>{product.rating.toFixed(1)}</span>
+              </div>
+              <span className="text-stone-600 font-semibold text-[11px] sm:text-xs">({product.reviewCount})</span>
+            </>
+          )}
           {product.healthConcerns[0] && (
             <>
               <span className="text-stone-300">|</span>

@@ -504,12 +504,12 @@ export async function fetchLiveCatalogProducts(): Promise<Product[]> {
           ? stripTags(decodeHtmlEntities(live.name)).trim()
           : '';
 
-      // Review aggregate: use the live WooCommerce count/rating when the CMS
-      // reports a non-zero value, so catalog cards agree with the PDP (which
-      // reads the same live figure). Without this the cards fall back to the
-      // stale bundled reviewCount and disagree with the PDP (e.g. BoozLiv 12
-      // vs 525). A zero live count keeps the bundled value rather than hiding
-      // a real count behind a fresh zero.
+      // Review aggregate: the live WooCommerce count/rating is the source of
+      // truth — a zero stays zero. The bundled snapshot (e.g. the old "12"
+      // placeholder counts) must not leak through when the CMS reports no
+      // reviews for a product. The bundle only survives on the early-return
+      // path above, where the live reference is missing entirely (CMS fetch
+      // failed or the product no longer exists in the catalog).
       const liveReviewCount = Number(live.review_count) || 0;
       const liveRating = Number(live.average_rating) || 0;
 
@@ -543,8 +543,8 @@ export async function fetchLiveCatalogProducts(): Promise<Product[]> {
         discountPercent,
         onSale,
         inStock: Boolean(live.is_in_stock),
-        reviewCount: liveReviewCount > 0 ? liveReviewCount : base.reviewCount,
-        rating: liveRating > 0 ? liveRating : base.rating,
+        reviewCount: liveReviewCount,
+        rating: liveRating,
         ...(liveVariants ? { variants: liveVariants } : {}),
       };
     });

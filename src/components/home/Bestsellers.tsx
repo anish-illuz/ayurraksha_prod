@@ -4,8 +4,10 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Sparkles } from 'lucide-react';
 import { ProductCard } from '@/components/ProductCard';
+import { BoozlivBestsellerCard } from '@/components/home/BoozlivBestsellerCard';
 import { getBestsellers } from '@/lib/products';
 import { Product } from '@/types/product';
+import { BOOZLIV_SLUG } from '@/lib/boozliv';
 
 interface BestsellersProps {
   initialProducts?: Product[];
@@ -64,11 +66,29 @@ export const Bestsellers: React.FC<BestsellersProps> = ({ initialProducts }) => 
           </div>
         </div>
 
-        {/* Product Grid */}
+        {/* Product Grid. BoozLiv gets the dedicated bestseller card (both
+            30/60-day options, 60-day featured, live prices, save-950 line,
+            adds the chosen pack); every other bestseller keeps the standard card. */}
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
-          {filtered.map((product) => (
-            <ProductCard key={product.id} product={product} priority={false} />
-          ))}
+          {filtered.map((product, index) =>
+            product.slug === BOOZLIV_SLUG ? (
+              <BoozlivBestsellerCard
+                key={product.id}
+                product={product}
+                priority={index === 0}
+                itemList="Bestsellers"
+                selectItemIndex={index + 1}
+              />
+            ) : (
+              <ProductCard
+                key={product.id}
+                product={product}
+                priority={index === 0}
+                itemList="Bestsellers"
+                selectItemIndex={index + 1}
+              />
+            )
+          )}
         </div>
 
         {/* Bottom CTA */}

@@ -39,7 +39,7 @@ export default function AboutPage() {
             At AyurRaksha, we believe that caring for your health is a personal journey—one shaped by your lifestyle, your needs and the choices you make every day.
           </p>
           <p>
-            Inspired by the enduring traditions of Ayurveda and Siddha, we bring you Ayurvedic and herbal wellness products that help you make thoughtful care part of your daily routine.
+            Inspired by the enduring traditions of Ayurveda, we bring you Ayurvedic and herbal wellness products that help you make thoughtful care part of your daily routine.
           </p>
         </div>
       </section>
@@ -101,7 +101,7 @@ export default function AboutPage() {
             <div className="relative w-28 h-28 sm:w-32 sm:h-32 rounded-full overflow-hidden mx-auto mb-3 border-2 border-primary/25 shadow-md bg-sage">
               <Image
                 src="/images/brand/dr-jegajothi-pandian.webp"
-                alt="Dr. Jegajothi Pandian - Siddha Physician and Researcher"
+                alt="Dr. Jegajothi Pandian - Ayurvedic Physician and Researcher"
                 fill
                 sizes="128px"
                 className="object-cover object-[center_16%]"
@@ -117,15 +117,15 @@ export default function AboutPage() {
               Tradition, Experience and a Research-Oriented Approach
             </p>
             <div className="text-xs sm:text-sm font-semibold text-botanical uppercase tracking-wide space-y-0.5">
-              <p>Former Director, Central Council for Research in Siddha</p>
+              <p>Former Director, a national council for Ayurvedic research</p>
               <p>Honorary Consultant, VPrime Healthcare &amp; Therapeutic Center</p>
             </div>
             <div className="text-sm sm:text-base text-[#37443D] leading-relaxed space-y-3 font-sans text-left pt-2">
               <p>
-                Dr. Jegajothi Pandian is a Siddha physician and researcher with more than 30 years of clinical experience. His work spans Siddha medicine, medicinal plants, clinical research and the care of people living with long-term health concerns.
+                Dr. Jegajothi Pandian is an Ayurvedic physician and researcher with more than 30 years of clinical experience. His work spans Ayurvedic medicine, medicinal plants, clinical research and the care of people living with long-term health concerns.
               </p>
               <p>
-                His research contributions include work related to psoriasis and medicinal plants, reflecting his commitment to understanding traditional Siddha knowledge through a research-oriented approach.
+                His research contributions include work related to psoriasis and medicinal plants, reflecting his commitment to understanding traditional Ayurvedic knowledge through a research-oriented approach.
               </p>
               <p>
                 As an Honorary Consultant at VPrime Healthcare &amp; Therapeutic Center, Dr. Pandian brings a thoughtful perspective to holistic care—one that recognises the importance of understanding each person’s health, habits and individual needs.

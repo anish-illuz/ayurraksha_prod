@@ -21,10 +21,10 @@ const FEATURED_MAIN_VIDEO: VideoEpisode = {
   youtubeId: 'eaOVntVtuSc',
   badge: 'CLINICAL DISCUSSION & DOCTOR Q&A',
   duration: '12:45 Mins',
-  title: 'In-Depth Doctor Consultation: The Science of Liver Regeneration',
-  subtitle: 'Chief Siddha Physician breaks down how active botanicals like Nilavembu and Keelaneli act at the micro-cellular hepatocyte level to clear fatty accumulation and stabilize liver enzymes.',
+  title: 'In-Depth Doctor Consultation: Supporting Liver Health',
+  subtitle: 'Senior Ayurvedic Physician explains how active botanicals like Nilavembu and Keelaneli support liver health and help with fatty liver.',
   description:
-    'Chief Siddha Physician breaks down how active botanicals like Nilavembu and Keelaneli act at the micro-cellular hepatocyte level to clear fatty accumulation and stabilize liver enzymes.',
+    'Senior Ayurvedic Physician explains how active botanicals like Nilavembu and Keelaneli support liver health, help with fatty liver, and bring back appetite.',
   isMain: true,
 };
 
@@ -35,10 +35,10 @@ const PLAYLIST_EPISODES: VideoEpisode[] = [
     episodeNumber: 1,
     badge: 'EPISODE 1',
     duration: '08:20',
-    title: 'Understanding Fatty Liver & Alcohol Damage - Dr. Consultation',
-    subtitle: 'Early signs of sluggish metabolism and lipid overload.',
+    title: 'Understanding Fatty Liver - Dr. Consultation',
+    subtitle: 'Early signs of sluggish metabolism and lifestyle factors.',
     description:
-      'Detailed clinical overview of early fatty liver signs, hepatic lipid accumulation, and how targeted botanical formulations reverse cellular overload.',
+      'A clinical overview of early liver-wellness signs and how an Ayurvedic liver-support formulation helps with fatty liver.',
   },
   {
     id: 'episode-2',
@@ -46,10 +46,10 @@ const PLAYLIST_EPISODES: VideoEpisode[] = [
     episodeNumber: 2,
     badge: 'EPISODE 2',
     duration: '06:42',
-    title: 'Reversing High SGOT & SGPT with Siddha Herbs',
-    subtitle: 'How 10ml liquid sachets maximize bioavailability.',
+    title: 'Supporting Liver Enzyme Balance with Ayurvedic Botanicals',
+    subtitle: 'How 10ml liquid sachets support daily liver wellness.',
     description:
-      'Clinical discussion on normalising elevated hepatic enzyme profiles (SGOT, SGPT, Bilirubin) using high-bioavailability liquid herbal decoctions.',
+      'Clinical discussion on supporting liver enzyme balance and everyday liver health with high-bioavailability liquid herbal decoctions.',
   },
   {
     id: 'episode-3',
@@ -57,10 +57,10 @@ const PLAYLIST_EPISODES: VideoEpisode[] = [
     episodeNumber: 3,
     badge: 'EPISODE 3',
     duration: '10:15',
-    title: 'Patient Journey - Overcoming Liver Fatigue & Cirrhosis Early Stage',
-    subtitle: 'Real report readings before & after 60-day protocol.',
+    title: 'Patient Journey - A 60-day Liver Support Protocol',
+    subtitle: 'Real experience through a 60-day wellness protocol.',
     description:
-      'A patient recounts their 60-day recovery protocol, discussing verified ultrasound findings and blood report improvements.',
+      'A patient shares their 60-day liver-support journey and how Boozliv supports liver health and brings back appetite.',
   },
 ];
 
@@ -81,11 +81,11 @@ export const BoozlivClinicalResearch: React.FC = () => (
           <span>CLINICALLY STUDIED EFFICACY</span>
         </div>
         <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold text-white leading-tight mb-3">
-          Backed by Peer-Reviewed Human Clinical Findings
+          Backed by Human Clinical Findings
         </h2>
         <p className="text-white/80 text-xs sm:text-sm font-sans leading-relaxed">
-          Successfully studied for reversing early-stage fatty liver, supporting cirrhosis care, jaundice
-          alleviation, and alcohol-induced toxin clearance in comprehensive cohort studies.
+          Studied in human cohorts for supporting liver health, helping with fatty
+          liver, and bringing back appetite as part of a complete 60-day protocol.
         </p>
       </div>
 
@@ -131,8 +131,9 @@ export const BoozlivVideoHub: React.FC = () => {
             Watch: Doctor Insights &amp; Patient Journeys
           </h2>
           <p className="text-xs sm:text-sm text-charcoal/75 font-sans leading-relaxed max-w-2xl mx-auto">
-            Discover clinical discussions on Siddha liver formulation and verified video testimonials explaining
-            how Boozliv supports metabolic liver wellness.
+            Discover clinical discussions on Ayurvedic liver-support formulation and verified video
+            testimonials explaining how Boozliv supports liver health, helps with fatty liver, and brings
+            back appetite.
           </p>
         </div>
 
@@ -269,7 +270,7 @@ export const BoozlivVideoHub: React.FC = () => {
             {/* Bottom Practitioner Notice Banner */}
             <div className="p-3 sm:p-3.5 rounded-xl sm:rounded-2xl bg-[#EDF8F2] border border-emerald-500/20 flex items-center justify-center gap-2 text-center text-xs font-semibold text-emerald-900">
               <span className="w-2 h-2 rounded-full bg-emerald-600 shrink-0" />
-              <span>All discussions led by qualified Ayurvedic and Siddha practitioners.</span>
+              <span>All discussions led by qualified Ayurvedic practitioners.</span>
             </div>
           </div>
         </div>

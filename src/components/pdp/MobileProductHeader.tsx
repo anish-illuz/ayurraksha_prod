@@ -6,6 +6,7 @@ import { Product } from '@/types/product';
 import { RatingStars } from '@/components/RatingStars';
 import { usePDP } from '@/context/PDPContext';
 import { formatPackMeasurement } from '@/lib/formatPack';
+import { isDayPack, packDaysFromName } from '@/lib/boozliv';
 
 interface MobileProductHeaderProps {
   product: Product;
@@ -30,6 +31,8 @@ export const MobileProductHeader: React.FC<MobileProductHeaderProps> = ({ produc
     isAvailable,
     isAdded,
     handleAddToCart,
+    boozlivPricing,
+    isBoozliv,
   } = usePDP();
 
   const categoryName = product.categories[0] || '';
@@ -68,46 +71,69 @@ export const MobileProductHeader: React.FC<MobileProductHeaderProps> = ({ produc
 
       {/* Synchronized Variant Selector Cards - Only when backend-configured variants exist */}
       {hasVariants && packOptions.length > 1 && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3.5">
-          {packOptions.map((pack) => {
-            const isSelected = selectedPackId === pack.id;
-            const isOutOfStock = pack.inStock === false;
-            return (
-              <button
-                key={pack.id}
-                type="button"
-                onClick={() => setSelectedPackId(pack.id)}
-                disabled={isOutOfStock}
-                className={`relative py-2.5 px-3 rounded-xl text-left border transition-all text-xs sm:text-sm flex items-center justify-between ${
-                  isOutOfStock
-                    ? 'border-stone-200 bg-stone-50 opacity-50 cursor-not-allowed'
-                    : isSelected
-                      ? 'border-botanical bg-emerald-50/70 font-bold text-forest shadow-2xs'
-                      : 'border-stone-200 bg-stone-50/60 text-charcoal/80 hover:bg-stone-100/70'
-                }`}
-              >
-                {isOutOfStock && (
-                  <span className="absolute -top-1.5 right-2 px-1.5 py-0.5 rounded text-[9px] font-bold bg-stone-200 text-stone-600 whitespace-nowrap">
-                    Out of stock
-                  </span>
-                )}
-                <div className="flex items-center gap-2 min-w-0 pr-2">
-                  <span className={`text-[14px] sm:text-sm font-bold ${isOutOfStock ? 'text-stone-400 line-through' : 'text-black'}`}>
-                    {formatPackMeasurement(pack.name)}
-                  </span>
-                  {!isOutOfStock && pack.discountBadge && (
-                    <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-900 shrink-0 whitespace-nowrap">
-                      {pack.discountBadge}
+        <>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3.5">
+            {packOptions.map((pack) => {
+              const isSelected = selectedPackId === pack.id;
+              const isOutOfStock = pack.inStock === false;
+              return (
+                <button
+                  key={pack.id}
+                  type="button"
+                  onClick={() => setSelectedPackId(pack.id)}
+                  disabled={isOutOfStock}
+                  className={`relative py-2.5 px-3 rounded-xl text-left border transition-all text-xs sm:text-sm flex items-center justify-between ${
+                    isOutOfStock
+                      ? 'border-stone-200 bg-stone-50 opacity-50 cursor-not-allowed'
+                      : isSelected
+                        ? 'border-botanical bg-emerald-50/70 font-bold text-forest shadow-2xs'
+                        : 'border-stone-200 bg-stone-50/60 text-charcoal/80 hover:bg-stone-100/70'
+                  }`}
+                >
+                  {isOutOfStock && (
+                    <span className="absolute -top-1.5 right-2 px-1.5 py-0.5 rounded text-[9px] font-bold bg-stone-200 text-stone-600 whitespace-nowrap">
+                      Out of stock
                     </span>
                   )}
-                </div>
-                <span className={`font-bold shrink-0 whitespace-nowrap ${isOutOfStock ? 'text-stone-400' : 'text-forest'}`}>
-                  ₹{pack.price.toLocaleString('en-IN')}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+                  {isBoozliv && isDayPack(pack.name, 60) && !isOutOfStock && (
+                    <span className="absolute -top-1.5 left-2 px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-600 text-white whitespace-nowrap">
+                      Best Value – Most Chosen
+                    </span>
+                  )}
+                  <div className="min-w-0 pr-2">
+                    <div className="flex items-center gap-2">
+                      <span className={`text-[14px] sm:text-sm font-bold ${isOutOfStock ? 'text-stone-400 line-through' : 'text-black'}`}>
+                        {formatPackMeasurement(pack.name)}
+                      </span>
+                      {!isOutOfStock && pack.discountBadge && (
+                        <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-900 shrink-0 whitespace-nowrap">
+                          {pack.discountBadge}
+                        </span>
+                      )}
+                    </div>
+                    {isBoozliv && !isOutOfStock && (() => {
+                      const days = packDaysFromName(pack.name);
+                      const perDay = days && pack.price ? Math.round(pack.price / days) : null;
+                      return perDay ? (
+                        <span className="block text-[10px] font-semibold text-emerald-800">₹{perDay}/day</span>
+                      ) : null;
+                    })()}
+                  </div>
+                  <span className={`font-bold shrink-0 whitespace-nowrap ${isOutOfStock ? 'text-stone-400' : 'text-forest'}`}>
+                    ₹{pack.price.toLocaleString('en-IN')}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* BoozLiv-only: the two-30-day-pack savings callout. */}
+          {isBoozliv && boozlivPricing?.valid && boozlivPricing.savingsVsTwo30 > 0 && (
+            <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-[11px] sm:text-[12px] font-semibold text-emerald-900 mb-3.5">
+              <span>Save ₹{boozlivPricing.savingsVsTwo30.toLocaleString('en-IN')} vs. two 30-day packs.</span>
+            </div>
+          )}
+        </>
       )}
 
       {/* Price Box + Quantity Stepper + Add to Cart Action Row */}

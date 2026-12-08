@@ -21,6 +21,9 @@ export const CartDrawer: React.FC = () => {
     updateQuantity,
     removeFromCart,
     checkoutUrl,
+    upgradeBoozlivTo60Day,
+    hasBoozliv30Day,
+    boozlivCodWaiver,
   } = useCart();
 
   useEffect(() => {
@@ -211,6 +214,26 @@ export const CartDrawer: React.FC = () => {
               </div>
             ))
           )}
+
+          {/* BoozLiv-only upgrade prompt (task 4.1): shown only when a 30-day
+              BoozLiv pack is in the cart; replaces the 30-day pack with the
+              60-day pack on click. Hidden for the 60-day pack and all other
+              products. */}
+          {hasBoozliv30Day && (
+            <div className="mx-4 mb-3 rounded-xl bg-[#EAF4EC] border border-emerald-300/60 p-3 space-y-2">
+              <p className="text-[11px] font-bold text-forest">
+                Better value: go 60-day with BoozLiv
+              </p>
+              <button
+                type="button"
+                onClick={() => upgradeBoozlivTo60Day()}
+                className="w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-[11px] font-bold bg-emerald-700 hover:bg-emerald-800 text-white transition-colors active:scale-[0.99]"
+              >
+                <span>Upgrade to 60-day pack</span>
+                <ArrowRight size={12} />
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Footer Subtotal & Checkout */}
@@ -252,7 +275,11 @@ export const CartDrawer: React.FC = () => {
             <div className="mt-3 flex items-center justify-center gap-3 text-[11px] text-charcoal-muted">
               <span>Razorpay Verified</span>
               <span>•</span>
-              <span>UPI / Cards / COD (+₹{SITE_CONFIG.shipping.codFee} delivery charge)</span>
+              {boozlivCodWaiver ? (
+                <span>UPI / Cards / COD (<span className="font-bold text-emerald-700">COD free — BoozLiv 60-day waiver)</span></span>
+              ) : (
+                <span>UPI / Cards / COD (+₹{SITE_CONFIG.shipping.codFee} delivery charge)</span>
+              )}
               <span>•</span>
               <span>Discreet Packing</span>
             </div>

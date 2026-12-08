@@ -9,6 +9,7 @@ import {
   comboDiscountPercent as computeComboDiscountPercent,
   comboDiscountRupees as computeComboDiscountRupees,
 } from '@/lib/comboPricing';
+import { isDayPack, isBoozliv30DayPack, isBoozliv60DayPack, codFeeWaived } from '@/lib/boozliv';
 
 interface CartContextType {
   items: CartItem[];
@@ -37,6 +38,16 @@ interface CartContextType {
   updateQuantity: (productId: number, quantity: number, variant?: string) => void;
   removeFromCart: (productId: number, variant?: string) => void;
   clearCart: () => void;
+  /**
+   * BoozLiv-only upgrade: replaces the 30-day BoozLiv pack in the cart with
+   * the 60-day pack (same quantity), updating the variant, price and total in
+   * place. No-op when the cart has no 30-day BoozLiv line.
+   */
+  upgradeBoozlivTo60Day: () => boolean;
+  /** True when a 30-day BoozLiv pack is in the cart (the upgrade-prompt case). */
+  hasBoozliv30Day: boolean;
+  /** True when the 60-day COD-fee waiver applies to this cart (task 4.2). */
+  boozlivCodWaiver: boolean;
   checkoutUrl: string;
 }
 
@@ -268,6 +279,42 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const clearCart = () => setItems([]);
 
+  // BoozLiv-only upgrade (task 4.1): replace the 30-day BoozLiv pack with the
+  // 60-day pack, keeping the same quantity. Only ever acts on the BoozLiv 30-day
+  // line — no other product is touched. Returns whether an upgrade happened.
+  const upgradeBoozlivTo60Day = (): boolean => {
+    const target = items.find(isBoozliv30DayPack);
+    if (!target) return false;
+    const boozlivProduct = target.product;
+    // Resolve the live 60-day variation (by pack name) so the cart books the
+    // correct variation id and price.
+    const v60 = boozlivProduct.variants?.find((v) => isDayPack(v.name, 60));
+    if (!v60 || v60.inStock === false) return false;
+    setItems((prev) =>
+      prev.map((item) => {
+        if (!isBoozliv30DayPack(item)) return item;
+        const next: CartItem = {
+          ...item,
+          selectedVariant: v60.name,
+          variantId: v60.id,
+          variantPrice: v60.price ?? item.variantPrice,
+        };
+        return next;
+      })
+    );
+    // Open the cart so the customer sees the 60-day pack replace the 30-day one
+    // with the updated total, immediately (task 4.1: "update the cart price and
+    // product details immediately after the upgrade").
+    setIsCartOpen(true);
+    return true;
+  };
+
+  // BoozLiv-only derived flags, recomputed from the current items.
+  const hasBoozliv30Day = items.some(isBoozliv30DayPack);
+  const boozlivCodWaiver = codFeeWaived(
+    items.map((i) => ({ product: { slug: i.product.slug }, selectedVariant: i.selectedVariant })),
+  );
+
   // In-site checkout URL
   const checkoutUrl = '/checkout';
 
@@ -289,6 +336,9 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         updateQuantity,
         removeFromCart,
         clearCart,
+        upgradeBoozlivTo60Day,
+        hasBoozliv30Day,
+        boozlivCodWaiver,
         checkoutUrl,
       }}
     >

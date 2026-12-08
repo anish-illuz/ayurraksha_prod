@@ -452,6 +452,35 @@ export async function fetchLiveCatalogProducts(): Promise<Product[]> {
       if (lp.id) liveMap.set(String(lp.id), lp);
     }
 
+    // Hydrate live variation prices for the products that ship bundled
+    // variant ids (boozliv and booznil today). Catalog cards and the BoozLiv
+    // homepage card read `product.variants` for pack pricing; overlaying the
+    // live WooCommerce variation prices keeps those figures identical to the
+    // PDP (which already reads them live). Variations the CMS no longer lists
+    // keep their bundled values.
+    const liveVariantsBySlug = new Map<string, Map<number, any>>();
+    await Promise.all(
+      fallback.map(async (base) => {
+        if (!base.variants || base.variants.length === 0) return;
+        const key = (SLUG_ALIASES[base.slug] || base.slug).toLowerCase();
+        const liveRef = liveMap.get(key) || (base.cmsProductId ? liveMap.get(String(base.cmsProductId)) : null);
+        if (!liveRef || !Array.isArray(liveRef.variations)) return;
+        const bundledIds = new Set(
+          base.variants.map((v) => Number(v.id)).filter((n: number) => Number.isFinite(n) && n > 0)
+        );
+        const liveIds = liveRef.variations
+          .map((v: any) => Number(v?.id))
+          .filter((n: number) => Number.isFinite(n) && n > 0 && bundledIds.has(n));
+        if (liveIds.length === 0) return;
+        const details = await Promise.all(liveIds.map((vid: number) => fetchStoreVariation(vid)));
+        const byId = new Map<number, any>();
+        details.forEach((v, i) => {
+          if (v && typeof v === 'object') byId.set(liveIds[i], v);
+        });
+        liveVariantsBySlug.set(key, byId);
+      })
+    );
+
     return fallback.map((base) => {
       const cmsSlug = (SLUG_ALIASES[base.slug] || base.slug).toLowerCase();
       const live = liveMap.get(cmsSlug) || (base.cmsProductId ? liveMap.get(String(base.cmsProductId)) : null);
@@ -475,6 +504,36 @@ export async function fetchLiveCatalogProducts(): Promise<Product[]> {
           ? stripTags(decodeHtmlEntities(live.name)).trim()
           : '';
 
+      // Review aggregate: use the live WooCommerce count/rating when the CMS
+      // reports a non-zero value, so catalog cards agree with the PDP (which
+      // reads the same live figure). Without this the cards fall back to the
+      // stale bundled reviewCount and disagree with the PDP (e.g. BoozLiv 12
+      // vs 525). A zero live count keeps the bundled value rather than hiding
+      // a real count behind a fresh zero.
+      const liveReviewCount = Number(live.review_count) || 0;
+      const liveRating = Number(live.average_rating) || 0;
+
+      // Overlay live variation prices/stock onto the bundled variant list, so
+      // card-level pack pricing matches the PDP exactly (both read the live CMS
+      // figures). Bundled variants without a live match keep their snapshot.
+      const variantByLiveId = liveVariantsBySlug.get(cmsSlug);
+      const liveVariants = base.variants && variantByLiveId && variantByLiveId.size > 0
+        ? base.variants.map((v) => {
+            const lv = variantByLiveId.get(Number(v.id));
+            if (!lv) return v;
+            const lvPrice = parseStorePrice(lv.prices?.price) / 100;
+            const lvRegular = (parseStorePrice(lv.prices?.regular_price) || parseStorePrice(lv.prices?.price)) / 100;
+            const lvSale = (parseStorePrice(lv.prices?.sale_price) || parseStorePrice(lv.prices?.price)) / 100;
+            return {
+              ...v,
+              price: lvPrice > 0 ? lvPrice : v.price,
+              regularPrice: lvRegular > 0 ? lvRegular : v.regularPrice,
+              salePrice: lvSale > 0 ? lvSale : v.salePrice,
+              inStock: Boolean(lv.is_in_stock),
+            };
+          })
+        : base.variants;
+
       return {
         ...base,
         name: liveName || base.name,
@@ -484,6 +543,9 @@ export async function fetchLiveCatalogProducts(): Promise<Product[]> {
         discountPercent,
         onSale,
         inStock: Boolean(live.is_in_stock),
+        reviewCount: liveReviewCount > 0 ? liveReviewCount : base.reviewCount,
+        rating: liveRating > 0 ? liveRating : base.rating,
+        ...(liveVariants ? { variants: liveVariants } : {}),
       };
     });
   } catch (err) {

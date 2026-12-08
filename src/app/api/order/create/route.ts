@@ -6,6 +6,7 @@ import {
   comboCouponFor,
   comboDiscountRupees,
 } from '@/lib/comboPricing';
+import { codFeeWaived } from '@/lib/boozliv';
 import { resolveItemVariant } from '@/lib/orderItemResolution';
 import { SITE_CONFIG, IS_STAGING } from '@/data/siteConfig';
 
@@ -221,6 +222,7 @@ export async function POST(req: Request) {
       return {
         id: target.useParent ? product.cmsProductId : target.variantId,
         name: product.name,
+        slug,
         variantName: target.useParent ? undefined : target.label,
         quantity: item.quantity as number,
         price: (target.useParent ? undefined : target.price) ?? product.price,
@@ -570,8 +572,18 @@ export async function POST(req: Request) {
     // of what the customer actually pays in cash at the doorstep. Record the
     // fee as an explicit fee line item so the backend order reconciles with
     // the cash amount due.
-    if (paymentMethod === 'cod' && checkoutOrderId) {
-      await recordCodFeeLineItem(checkoutOrderId, SITE_CONFIG.shipping.codFee, clientUserAgent, restOrder);
+    //
+    // BoozLiv COD waiver (task 4.2): when the order contains a 60-day BoozLiv
+    // pack the flat COD delivery charge is waived, so no COD fee line is
+    // recorded and the backend order total equals what the front-end charged
+    // (the fee-free total). 30-day-only or non-BoozLiv COD orders keep the fee
+    // and are unchanged.
+    const codWaiver = codFeeWaived(
+      orderItems.map((it: any) => ({ slug: it.slug, variantName: it.variantName })),
+    );
+    const codFeeToRecord = codWaiver ? 0 : SITE_CONFIG.shipping.codFee;
+    if (paymentMethod === 'cod' && checkoutOrderId && codFeeToRecord > 0) {
+      await recordCodFeeLineItem(checkoutOrderId, codFeeToRecord, clientUserAgent, restOrder);
     }
 
     const orderNumber = restOrder?.number != null

@@ -17,6 +17,7 @@ import { Product } from '@/types/product';
 import { RatingStars } from '@/components/RatingStars';
 import { usePDP } from '@/context/PDPContext';
 import { formatPackMeasurement } from '@/lib/formatPack';
+import { isDayPack, packDaysFromName } from '@/lib/boozliv';
 import { trackViewItem } from '@/lib/storefrontAnalytics';
 import { SITE_CONFIG } from '@/data/siteConfig';
 
@@ -43,9 +44,21 @@ export const ProductInfo: React.FC<ProductInfoProps> = ({ product }) => {
     isAvailable,
     isAdded,
     handleAddToCart,
+    boozlivPricing,
+    isBoozliv,
   } = usePDP();
 
   const [openShipping, setOpenShipping] = useState(false);
+
+  // BoozLiv-only: per-pack cost/day + the "Best Value" badge + the two-pack
+  // savings line. All figures come from the live pack prices (lib/boozliv);
+  // for any other product boozlivPricing is null and none of this renders.
+  const boozCostPerDay = (packPrice?: number, packName?: string): number | null => {
+    const days = packDaysFromName(packName);
+    if (!days || !packPrice || packPrice <= 0) return null;
+    return Math.round(packPrice / days);
+  };
+  const boozBestValue = boozlivPricing?.valid ? boozlivPricing.savingsVsTwo30 : 0;
 
   useEffect(() => {
     trackViewItem(product);
@@ -119,88 +132,113 @@ export const ProductInfo: React.FC<ProductInfoProps> = ({ product }) => {
 
       {/* Select Variant Radio Cards - ONLY when backend-configured variants exist */}
       {hasVariants && packOptions.length > 1 && (
-        <div className="space-y-2.5">
-          <div className="flex items-center justify-between">
-            <label className="text-[11px] font-bold text-charcoal uppercase tracking-wider">
-              Select Variant:
-            </label>
-            {selectedPack.subtitle && (
-              <span className="text-[11px] text-charcoal-muted whitespace-nowrap">
-                {formatPackMeasurement(selectedPack.subtitle)}
-              </span>
-            )}
-          </div>
+        <>
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between">
+              <label className="text-[11px] font-bold text-charcoal uppercase tracking-wider">
+                Select Variant:
+              </label>
+              {selectedPack.subtitle && (
+                <span className="text-[11px] text-charcoal-muted whitespace-nowrap">
+                  {formatPackMeasurement(selectedPack.subtitle)}
+                </span>
+              )}
+            </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            {packOptions.map((pack) => {
-              const isSelected = selectedPackId === pack.id;
-              const isOutOfStock = pack.inStock === false;
-              return (
-                <div
-                  key={pack.id}
-                  role="button"
-                  tabIndex={isOutOfStock ? -1 : 0}
-                  aria-pressed={isSelected}
-                  onClick={() => setSelectedPackId(pack.id)}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter' || event.key === ' ') {
-                      event.preventDefault();
-                      setSelectedPackId(pack.id);
-                    }
-                  }}
-                  aria-disabled={isOutOfStock}
-                  className={`p-3 sm:p-3.5 rounded-xl border-2 transition-all flex flex-col justify-between relative ${
-                    isOutOfStock
-                      ? 'border-stone-200/70 bg-stone-50 opacity-60 cursor-not-allowed'
-                      : isSelected
-                        ? 'cursor-pointer border-botanical bg-white shadow-2xs'
-                        : 'cursor-pointer border-stone-200/90 bg-white hover:border-stone-300'
-                  }`}
-                >
-                  {isOutOfStock && (
-                    <span className="absolute top-2 right-2 px-1.5 py-0.5 rounded text-[9px] font-bold bg-stone-200 text-stone-600 whitespace-nowrap">
-                      Out of stock
-                    </span>
-                  )}
-                  <div className="flex items-start justify-between gap-1.5 mb-1.5">
-                    <div className="flex items-center gap-2">
-                      <div className={`w-3.5 h-3.5 rounded-full border-2 flex items-center justify-center shrink-0 ${
-                        isSelected ? 'border-botanical' : isOutOfStock ? 'border-stone-200' : 'border-stone-300'
-                      }`}>
-                        {isSelected && <div className="w-1.5 h-1.5 rounded-full bg-botanical" />}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {packOptions.map((pack) => {
+                const isSelected = selectedPackId === pack.id;
+                const isOutOfStock = pack.inStock === false;
+                return (
+                  <div
+                    key={pack.id}
+                    role="button"
+                    tabIndex={isOutOfStock ? -1 : 0}
+                    aria-pressed={isSelected}
+                    onClick={() => setSelectedPackId(pack.id)}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        setSelectedPackId(pack.id);
+                      }
+                    }}
+                    aria-disabled={isOutOfStock}
+                    className={`p-3 sm:p-3.5 rounded-xl border-2 transition-all flex flex-col justify-between relative ${
+                      isOutOfStock
+                        ? 'border-stone-200/70 bg-stone-50 opacity-60 cursor-not-allowed'
+                        : isSelected
+                          ? 'cursor-pointer border-botanical bg-white shadow-2xs'
+                          : 'cursor-pointer border-stone-200/90 bg-white hover:border-stone-300'
+                    }`}
+                  >
+                    {isOutOfStock && (
+                      <span className="absolute top-2 right-2 px-1.5 py-0.5 rounded text-[9px] font-bold bg-stone-200 text-stone-600 whitespace-nowrap">
+                        Out of stock
+                      </span>
+                    )}
+                    <div className="flex items-start justify-between gap-1.5 mb-1.5">
+                      <div className="flex items-center gap-2">
+                        <div className={`w-3.5 h-3.5 rounded-full border-2 flex items-center justify-center shrink-0 ${
+                          isSelected ? 'border-botanical' : isOutOfStock ? 'border-stone-200' : 'border-stone-300'
+                        }`}>
+                          {isSelected && <div className="w-1.5 h-1.5 rounded-full bg-botanical" />}
+                        </div>
+                        <span className={`text-xs sm:text-sm font-bold whitespace-nowrap ${isOutOfStock ? 'text-stone-400 line-through' : 'text-forest'}`}>
+                          {formatPackMeasurement(pack.name)}
+                        </span>
                       </div>
-                      <span className={`text-xs sm:text-sm font-bold whitespace-nowrap ${isOutOfStock ? 'text-stone-400 line-through' : 'text-forest'}`}>
-                        {formatPackMeasurement(pack.name)}
-                      </span>
+                      {isBoozliv && isDayPack(pack.name, 60) && !isOutOfStock && (
+                        <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-600 text-white shrink-0 whitespace-nowrap">
+                          Best Value – Most Chosen
+                        </span>
+                      )}
+                      {!isOutOfStock && pack.discountBadge && (
+                        <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-100 text-amber-900 shrink-0 whitespace-nowrap">
+                          {pack.discountBadge}
+                        </span>
+                      )}
                     </div>
-                    {!isOutOfStock && pack.discountBadge && (
-                      <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-100 text-amber-900 shrink-0 whitespace-nowrap">
-                        {pack.discountBadge}
+
+                    {pack.subtitle && (
+                      <span className={`text-[11px] block pl-5 mb-2 whitespace-nowrap ${isOutOfStock ? 'text-stone-300' : 'text-charcoal-muted'}`}>
+                        {formatPackMeasurement(pack.subtitle)}
                       </span>
                     )}
-                  </div>
 
-                  {pack.subtitle && (
-                    <span className={`text-[11px] block pl-5 mb-2 whitespace-nowrap ${isOutOfStock ? 'text-stone-300' : 'text-charcoal-muted'}`}>
-                      {formatPackMeasurement(pack.subtitle)}
-                    </span>
-                  )}
-
-                  <div className={`pt-1.5 border-t pl-5 flex items-baseline justify-between ${isOutOfStock ? 'border-stone-200/60' : 'border-stone-100'}`}>
-                    <span className={`text-sm sm:text-base font-bold whitespace-nowrap ${isOutOfStock ? 'text-stone-400' : 'text-forest'}`}>
-                      ₹{pack.price.toLocaleString('en-IN')}
-                    </span>
-                    {pack.regularPrice && pack.regularPrice > pack.price && (
-                      <span className="text-[11px] text-stone-400 line-through whitespace-nowrap">
-                        ₹{pack.regularPrice.toLocaleString('en-IN')}
+                    <div className={`pt-1.5 border-t pl-5 flex items-baseline justify-between ${isOutOfStock ? 'border-stone-200/60' : 'border-stone-100'}`}>
+                      <span className={`text-sm sm:text-base font-bold whitespace-nowrap ${isOutOfStock ? 'text-stone-400' : 'text-forest'}`}>
+                        ₹{pack.price.toLocaleString('en-IN')}
                       </span>
-                    )}
+                      {pack.regularPrice && pack.regularPrice > pack.price && (
+                        <span className="text-[11px] text-stone-400 line-through whitespace-nowrap">
+                          ₹{pack.regularPrice.toLocaleString('en-IN')}
+                        </span>
+                      )}
+                    </div>
+
+                    {isBoozliv && !isOutOfStock && (() => {
+                      const perDay = boozCostPerDay(pack.price, pack.name);
+                      return perDay ? (
+                        <span className="block pl-5 pt-1 text-[11px] font-semibold text-emerald-800">
+                          ₹{perDay}/day
+                        </span>
+                      ) : null;
+                    })()}
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
-        </div>
+
+          {/* BoozLiv-only: the two-30-day-pack savings callout. Shown only when
+              the live prices produce a positive, accurate saving. */}
+          {isBoozliv && boozBestValue > 0 && (
+            <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-[12px] sm:text-[13px] font-semibold text-emerald-900">
+              <Award size={15} className="shrink-0 text-emerald-700" />
+              <span>Save ₹{boozBestValue.toLocaleString('en-IN')} vs. two 30-day packs.</span>
+            </div>
+          )}
+        </>
       )}
 
       {/* Stock Status Indicator */}
@@ -315,7 +353,11 @@ export const ProductInfo: React.FC<ProductInfoProps> = ({ product }) => {
               <ShieldCheck size={15} className="text-botanical shrink-0" />
               <span className="text-[14px] sm:text-xs font-bold text-black">
                 Cash on Delivery
-                <span className="ml-1 font-semibold text-stone-600">(+₹{SITE_CONFIG.shipping.codFee} delivery charge)</span>
+                {isBoozliv ? (
+                  <span className="ml-1 font-semibold text-emerald-700">₹{SITE_CONFIG.shipping.codFee} · free on 60-day</span>
+                ) : (
+                  <span className="ml-1 font-semibold text-stone-600">(+₹{SITE_CONFIG.shipping.codFee} delivery charge)</span>
+                )}
               </span>
             </div>
             <div className="flex items-center gap-1.5">
@@ -336,7 +378,11 @@ export const ProductInfo: React.FC<ProductInfoProps> = ({ product }) => {
             <div className="mt-1.5 pt-2 border-t border-stone-100 text-[14px] sm:text-xs text-black space-y-1">
               <p><strong>Prepaid Orders:</strong> Free shipping on all prepaid orders anywhere in India.</p>
               <p><strong>7-Day Return:</strong> Unopened packs can be returned within 7 days.</p>
-              <p><strong>Cash on Delivery:</strong> Pay at your doorstep, pan-India. A ₹{SITE_CONFIG.shipping.codFee} delivery charge applies to COD orders. Transit: 2–4 days metro, 4–6 days non-metro.</p>
+              {isBoozliv ? (
+                <p><strong>Cash on Delivery:</strong> Pay at your doorstep, pan-India. A ₹{SITE_CONFIG.shipping.codFee} delivery charge applies to the 30-day pack and is waived when your order includes the 60-day pack. Transit: 2–4 days metro, 4–6 days non-metro.</p>
+              ) : (
+                <p><strong>Cash on Delivery:</strong> Pay at your doorstep, pan-India. A ₹{SITE_CONFIG.shipping.codFee} delivery charge applies to COD orders. Transit: 2–4 days metro, 4–6 days non-metro.</p>
+              )}
               <p><strong>AyurRaksha Care:</strong> Doctor guidance available on WhatsApp for personal recommendations.</p>
             </div>
           )}

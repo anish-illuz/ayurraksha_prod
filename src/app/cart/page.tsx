@@ -3,10 +3,11 @@
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Trash2, Plus, Minus, ShoppingBag, ArrowRight, ShieldCheck, Truck, Lock } from 'lucide-react';
+import { Trash2, Plus, Minus, ShoppingBag, ArrowRight, ShieldCheck, Truck, Lock, Sparkles } from 'lucide-react';
 import { Breadcrumb } from '@/components/Breadcrumb';
 import { useCart } from '@/lib/cartContext';
 import { trackViewCart } from '@/lib/storefrontAnalytics';
+import { isDayPack } from '@/lib/boozliv';
 import { SITE_CONFIG } from '@/data/siteConfig';
 import { useEffect } from 'react';
 
@@ -21,8 +22,25 @@ export default function CartPage() {
     updateQuantity,
     removeFromCart,
     clearCart,
+    upgradeBoozlivTo60Day,
+    hasBoozliv30Day,
+    boozlivCodWaiver,
     checkoutUrl,
   } = useCart();
+
+  // BoozLiv upgrade prompt (task 4.1): only shown when a 30-day BoozLiv pack is
+  // in the cart. The "X more" figure is computed live from the two pack prices
+  // (30-day -> 60-day), never hard-coded, so it always matches configured prices.
+  const boozliv30Item = hasBoozliv30Day
+    ? items.find((i) => i.product?.slug === 'boozliv' && isDayPack(i.selectedVariant, 30))
+    : undefined;
+  const boozliv60Price = boozliv30Item
+    ? boozliv30Item.product?.variants?.find((v) => isDayPack(v.name, 60))?.price
+    : undefined;
+  const boozlivUpgradeDelta =
+    boozliv30Item && boozliv60Price && boozliv30Item.variantPrice
+      ? Math.max(0, Math.round(boozliv60Price - boozliv30Item.variantPrice))
+      : 0;
 
   // GA4 view_cart on dedicated cart page view (fires once per page load).
   useEffect(() => {
@@ -163,6 +181,43 @@ export default function CartPage() {
                 <h2 className="font-serif text-lg font-bold text-forest pb-3 border-b border-stone-100">
                   Order Summary
                 </h2>
+
+                {/* BoozLiv-only upgrade prompt (task 4.1). Shown exclusively when
+                    a 30-day BoozLiv pack is in the cart; the upgrade amount is
+                    derived live from the two pack prices. Clicking replaces the
+                    30-day pack with the 60-day pack (same quantity), updating the
+                    total in place. Hidden for the 60-day pack and all other products. */}
+                {hasBoozliv30Day && (
+                  <div className="rounded-2xl bg-[#EAF4EC] border border-emerald-300/70 p-4 sm:p-4.5 space-y-3">
+                    <div className="flex items-start gap-2.5">
+                      <Sparkles size={18} className="text-emerald-700 shrink-0 mt-0.5" />
+                      <div>
+                        <p className="text-sm font-bold text-forest">
+                          Better value: go 60-day
+                        </p>
+                        <p className="text-xs text-charcoal-muted mt-0.5 leading-relaxed">
+                          Upgrade to the 60-day course for ₹{boozlivUpgradeDelta.toLocaleString('en-IN')} more — the 30-day pack is replaced, not added.
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => upgradeBoozlivTo60Day()}
+                      className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold bg-emerald-700 hover:bg-emerald-800 text-white transition-colors active:scale-[0.99]"
+                    >
+                      <span>Upgrade to 60-day</span>
+                      <ArrowRight size={14} />
+                    </button>
+                  </div>
+                )}
+
+                {/* BoozLiv 60-day COD-fee waiver note (task 4.2). */}
+                {boozlivCodWaiver && (
+                  <div className="flex items-center gap-2 rounded-xl bg-emerald-50 border border-emerald-200/70 px-3 py-2 text-[11px] sm:text-xs font-semibold text-emerald-800">
+                    <Truck size={14} className="text-emerald-700 shrink-0" />
+                    <span>BoozLiv 60-day in your order: COD delivery charge waived.</span>
+                  </div>
+                )}
 
                 <div className="space-y-2.5 text-xs text-charcoal-muted">
                   <div className="flex items-center justify-between">

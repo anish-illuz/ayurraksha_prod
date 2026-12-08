@@ -4,6 +4,12 @@ import React, { createContext, useContext, useState } from 'react';
 import { Product, PackOption } from '@/types/product';
 import { useCart } from '@/lib/cartContext';
 import { formatPackMeasurement } from '@/lib/formatPack';
+import {
+  BOOZLIV_SLUG,
+  isDayPack,
+  computeBoozlivPricing,
+  type BoozlivPricing,
+} from '@/lib/boozliv';
 
 interface PDPContextType {
   product: Product;
@@ -26,6 +32,10 @@ interface PDPContextType {
   isAvailable: boolean;
   isAdded: boolean;
   handleAddToCart: () => void;
+  /** BoozLiv-only derived pricing figures; null for every other product. */
+  boozlivPricing: BoozlivPricing | null;
+  /** True only for the boozliv product. */
+  isBoozliv: boolean;
 }
 
 const PDPContext = createContext<PDPContextType | undefined>(undefined);
@@ -55,8 +65,19 @@ export const PDPProvider: React.FC<{
       }))
     : [];
 
+  const isBoozliv = product.slug === BOOZLIV_SLUG;
+
   const defaultPack: PackOption = hasVariants && packOptions.length > 0
-    ? (packOptions.find((p) => p.isDefault && p.inStock !== false) || packOptions.find((p) => p.inStock !== false) || packOptions[0])
+    ? (
+      // BoozLiv requirement: the 60-day pack is the pre-selected default so the
+      // customer lands on the best-value course. Every other product keeps the
+      // backend-driven default (default-flagged in-stock pack, else first in
+      // stock, else first).
+      (isBoozliv ? packOptions.find((p) => isDayPack(p.name, 60) && p.inStock !== false) : undefined) ||
+      packOptions.find((p) => p.isDefault && p.inStock !== false) ||
+      packOptions.find((p) => p.inStock !== false) ||
+      packOptions[0]
+    )
     : {
         id: 'simple',
         name: 'Standard',
@@ -66,6 +87,17 @@ export const PDPProvider: React.FC<{
         isDefault: true,
         packCount: 1,
       };
+
+  // BoozLiv-only display figures, derived from the LIVE 30/60-day pack prices
+  // (single source of truth in lib/boozliv). Undefined for every other product,
+  // so the PDP/checkout surfaces stay untouched outside BoozLiv.
+  const boozlivPricing: BoozlivPricing | null = isBoozliv
+    ? (() => {
+        const p30 = packOptions.find((p) => isDayPack(p.name, 30))?.price;
+        const p60 = packOptions.find((p) => isDayPack(p.name, 60))?.price;
+        return computeBoozlivPricing(p30, p60);
+      })()
+    : null;
 
   const [selectedPackId, setSelectedPackIdState] = useState<string>(defaultPack.id);
   const [quantity, setQuantity] = useState<number>(1);
@@ -152,6 +184,8 @@ export const PDPProvider: React.FC<{
         isAvailable,
         isAdded,
         handleAddToCart,
+        boozlivPricing,
+        isBoozliv,
       }}
     >
       {children}

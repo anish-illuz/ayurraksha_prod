@@ -114,9 +114,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       </div>
 
       {/* Product Information Body with responsive padding */}
-      <div className="flex flex-col flex-grow p-2 sm:p-4 bg-white space-y-2 sm:space-y-3">
+      <div className="flex flex-col flex-grow p-2 sm:p-4 bg-white gap-2 sm:gap-2.5">
         {/* Product Title (Larger and clearer for mobile scanning) */}
-        <h3 className="font-heading font-bold text-[15px] sm:text-base md:text-lg text-forest group-hover:text-botanical transition-colors line-clamp-2 min-h-[2.85rem] leading-snug">
+        <h3 className="font-heading font-bold text-[15px] sm:text-base md:text-lg text-forest group-hover:text-botanical transition-colors line-clamp-2 min-h-[2.75rem] md:min-h-[3.15rem] leading-snug">
           <Link href={`/product/${product.slug}`} onClick={handleCardSelect}>{product.name}</Link>
         </h3>
 
@@ -140,99 +140,102 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
         {/* Pack / Size Pill Badge — sourced strictly from ACF Product Specifications; hidden when unavailable */}
         {specBadge ? (
-          <div>
+          <div className="min-h-[34px] flex items-center">
             <span className="inline-block text-[11px] sm:text-xs font-semibold text-stone-800 bg-stone-100 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full border border-stone-200">
               {specBadge}
             </span>
           </div>
         ) : null}
 
-        {/* Price Row: ₹Price ₹Regular % OFF */}
-        <div className="pt-0.5 flex items-baseline gap-1.5 sm:gap-2 flex-wrap">
-          <span className="font-heading font-bold text-lg md:text-xl text-forest">
-            ₹{product.price.toLocaleString('en-IN')}
-          </span>
-          {product.regularPrice > product.price && (
-            <span className="text-[11px] sm:text-sm text-stone-500 font-normal line-through">
-              ₹{product.regularPrice.toLocaleString('en-IN')}
+        {/* Bottom Price + Action block anchored to card bottom for cross-card row alignment */}
+        <div className="mt-auto pt-1 space-y-2 sm:space-y-2.5">
+          {/* Price Row: ₹Price ₹Regular Save ₹X */}
+          <div className="flex items-baseline gap-1.5 sm:gap-2 flex-wrap">
+            <span className="font-heading font-bold text-lg md:text-xl text-forest">
+              ₹{product.price.toLocaleString('en-IN')}
             </span>
-          )}
-          {(() => {
-            // Amount-based badge ("Save ₹200"), not a rounded percentage:
-            // ₹2,400 vs ₹2,600 is a 7.7% saving, so "8% OFF" misstates it.
-            const saveAmount = product.regularPrice > product.price
-              ? Math.round(product.regularPrice - product.price)
-              : 0;
-            if (saveAmount > 0) {
-              return (
-                <span className="text-[11px] sm:text-xs font-bold text-botanical">
-                  Save ₹{saveAmount.toLocaleString('en-IN')}
-                </span>
-              );
-            }
-            return product.discountPercent > 0 ? (
-              <span className="text-[11px] sm:text-xs font-bold text-botanical">
-                {product.discountPercent}% OFF
+            {product.regularPrice > product.price && (
+              <span className="text-[11px] sm:text-sm text-stone-500 font-normal line-through">
+                ₹{product.regularPrice.toLocaleString('en-IN')}
               </span>
-            ) : null;
-          })()}
-        </div>
-
-        {/* Quantity Stepper + Primary Add to Cart Action Row.
-            On mobile (< sm), controls stack vertically (h-8 stepper, h-9 button)
-            so the Add to Cart button has full card width and is never clipped or wrapped.
-            On sm+ screens, side-by-side with streamlined stepper (w-[84px] h-10). */}
-        <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-1.5 sm:gap-2">
-          {/* Quantity + / - Stepper */}
-          <div className="flex items-center justify-between border border-stone-300 rounded-lg sm:rounded-xl bg-stone-50 overflow-hidden flex-shrink-0 h-8 sm:h-10 w-full sm:w-[84px]">
-            <button
-              onClick={handleDecrement}
-              aria-label="Decrease quantity"
-              className="w-8 sm:w-7 h-full flex items-center justify-center text-stone-700 hover:bg-stone-200 active:scale-90 transition-all disabled:opacity-40"
-              disabled={quantity <= 1 || !product.inStock}
-            >
-              <Minus size={11} />
-            </button>
-            <span className="flex-1 text-center text-xs sm:text-sm font-bold text-forest select-none">
-              {quantity}
-            </span>
-            <button
-              disabled={!product.inStock}
-              onClick={handleIncrement}
-              aria-label="Increase quantity"
-              className="w-8 sm:w-7 h-full flex items-center justify-center text-stone-700 hover:bg-stone-200 active:scale-90 transition-all"
-            >
-              <Plus size={11} />
-            </button>
+            )}
+            {(() => {
+              // Amount-based badge ("Save ₹200"), not a rounded percentage:
+              // ₹2,400 vs ₹2,600 is a 7.7% saving, so "8% OFF" misstates it.
+              const saveAmount = product.regularPrice > product.price
+                ? Math.round(product.regularPrice - product.price)
+                : 0;
+              if (saveAmount > 0) {
+                return (
+                  <span className="text-[11px] sm:text-xs font-bold text-botanical">
+                    Save ₹{saveAmount.toLocaleString('en-IN')}
+                  </span>
+                );
+              }
+              return product.discountPercent > 0 ? (
+                <span className="text-[11px] sm:text-xs font-bold text-botanical">
+                  {product.discountPercent}% OFF
+                </span>
+              ) : null;
+            })()}
           </div>
 
-          {/* Primary Add to Cart CTA Button */}
-          <button
-            onClick={handleQuickAdd}
-            disabled={!product.inStock}
-            aria-label={`Add ${product.name} to cart`}
-            className={`w-full sm:flex-1 min-w-0 h-9 sm:h-10 inline-flex items-center justify-center gap-1.5 px-3 rounded-lg sm:rounded-xl text-xs sm:text-sm font-bold uppercase tracking-tight whitespace-nowrap transition-all duration-200 shadow-xs active:scale-[0.98] ${
-              !product.inStock
-                ? 'bg-stone-200 text-stone-500 cursor-not-allowed'
-                : isAdded
-                ? 'bg-forest text-white'
-                : 'bg-botanical hover:bg-forest text-white'
-            }`}
-          >
-            {!product.inStock ? (
-              <span className="whitespace-nowrap">Out of Stock</span>
-            ) : isAdded ? (
-              <>
-                <Check size={14} className="flex-shrink-0" />
-                <span className="whitespace-nowrap">Added!</span>
-              </>
-            ) : (
-              <>
-                <ShoppingBag size={14} className="flex-shrink-0" />
-                <span className="whitespace-nowrap">Add to Cart</span>
-              </>
-            )}
-          </button>
+          {/* Quantity Stepper + Primary Add to Cart Action Row.
+              On mobile (< sm), controls stack vertically (h-8 stepper, h-9 button)
+              so the Add to Cart button has full card width and is never clipped or wrapped.
+              On sm+ screens, side-by-side with streamlined stepper (w-[84px] h-10). */}
+          <div className="pt-0.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-1.5 sm:gap-2">
+            {/* Quantity + / - Stepper */}
+            <div className="flex items-center justify-between border border-stone-300 rounded-lg sm:rounded-xl bg-stone-50 overflow-hidden flex-shrink-0 h-8 sm:h-10 w-full sm:w-[84px]">
+              <button
+                onClick={handleDecrement}
+                aria-label="Decrease quantity"
+                className="w-8 sm:w-7 h-full flex items-center justify-center text-stone-700 hover:bg-stone-200 active:scale-90 transition-all disabled:opacity-40"
+                disabled={quantity <= 1 || !product.inStock}
+              >
+                <Minus size={11} />
+              </button>
+              <span className="flex-1 text-center text-xs sm:text-sm font-bold text-forest select-none">
+                {quantity}
+              </span>
+              <button
+                disabled={!product.inStock}
+                onClick={handleIncrement}
+                aria-label="Increase quantity"
+                className="w-8 sm:w-7 h-full flex items-center justify-center text-stone-700 hover:bg-stone-200 active:scale-90 transition-all"
+              >
+                <Plus size={11} />
+              </button>
+            </div>
+
+            {/* Primary Add to Cart CTA Button */}
+            <button
+              onClick={handleQuickAdd}
+              disabled={!product.inStock}
+              aria-label={`Add ${product.name} to cart`}
+              className={`w-full sm:flex-1 min-w-0 h-9 sm:h-10 inline-flex items-center justify-center gap-1.5 px-3 rounded-lg sm:rounded-xl text-xs sm:text-sm font-bold uppercase tracking-tight whitespace-nowrap transition-all duration-200 shadow-xs active:scale-[0.98] ${
+                !product.inStock
+                  ? 'bg-stone-200 text-stone-500 cursor-not-allowed'
+                  : isAdded
+                  ? 'bg-forest text-white'
+                  : 'bg-botanical hover:bg-forest text-white'
+              }`}
+            >
+              {!product.inStock ? (
+                <span className="whitespace-nowrap">Out of Stock</span>
+              ) : isAdded ? (
+                <>
+                  <Check size={14} className="flex-shrink-0" />
+                  <span className="whitespace-nowrap">Added!</span>
+                </>
+              ) : (
+                <>
+                  <ShoppingBag size={14} className="flex-shrink-0" />
+                  <span className="whitespace-nowrap">Add to Cart</span>
+                </>
+              )}
+            </button>
+          </div>
         </div>
       </div>
     </div>

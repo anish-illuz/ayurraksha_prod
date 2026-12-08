@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Star, ShoppingBag, Check, Award } from 'lucide-react';
+import { Star, ShoppingBag, Check, Award, Plus, Minus } from 'lucide-react';
 import { Product, ProductVariant } from '@/types/product';
 import { useCart } from '@/lib/cartContext';
 import { trackSelectItem } from '@/lib/storefrontAnalytics';
@@ -38,6 +38,7 @@ export const BoozlivBestsellerCard: React.FC<BoozlivBestsellerCardProps> = ({
   selectItemIndex,
 }) => {
   const { addToCart } = useCart();
+  const [quantity, setQuantity] = useState(1);
   const [isAdded, setIsAdded] = useState(false);
 
   // Only the two day-based packs participate; 60-day is the featured/default
@@ -59,10 +60,22 @@ export const BoozlivBestsellerCard: React.FC<BoozlivBestsellerCardProps> = ({
     e.stopPropagation();
     if (!product.inStock) return;
     // Book the exact chosen variation (name + live price + id) so the cart and
-    // the WooCommerce order use the correct pack.
-    addToCart(product, 1, selected?.name, selected?.price, selected?.id);
+    // the WooCommerce order use the correct pack and quantity.
+    addToCart(product, quantity, selected?.name, selected?.price, selected?.id);
     setIsAdded(true);
     setTimeout(() => setIsAdded(false), 1800);
+  };
+
+  const handleDecrement = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setQuantity((prev) => Math.max(1, prev - 1));
+  };
+
+  const handleIncrement = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setQuantity((prev) => prev + 1);
   };
 
   const handleCardSelect = (e: React.MouseEvent) => {
@@ -89,9 +102,10 @@ export const BoozlivBestsellerCard: React.FC<BoozlivBestsellerCardProps> = ({
             </span>
           )}
           {pricing.valid && (
-            <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-bold tracking-wide uppercase bg-emerald-600 text-white shadow-xs">
-              <Award size={11} />
-              <span>60-day Best Value</span>
+            <span className="inline-flex items-center gap-1 px-1.5 sm:px-2 py-1 rounded-md text-[9px] sm:text-[10px] font-bold tracking-wide uppercase bg-emerald-600 text-white shadow-xs whitespace-nowrap">
+              <Award size={11} className="hidden sm:inline-block flex-shrink-0" />
+              <span className="hidden sm:inline">60-Day Best Value</span>
+              <span className="sm:hidden">Best Value</span>
             </span>
           )}
         </div>
@@ -115,15 +129,15 @@ export const BoozlivBestsellerCard: React.FC<BoozlivBestsellerCardProps> = ({
         </Link>
       </div>
 
-      {/* Body */}
-      <div className="flex flex-col flex-grow p-2 sm:p-4 bg-white space-y-2 sm:space-y-3">
-        <h3 className="font-heading font-bold text-[15px] sm:text-base md:text-lg text-forest group-hover:text-botanical transition-colors line-clamp-2 min-h-[2.85rem] leading-snug">
+      {/* Body — matches ProductCard vertical rhythm so all cards align horizontally */}
+      <div className="flex flex-col flex-grow p-2 sm:p-4 bg-white gap-2 sm:gap-2.5">
+        <h3 className="font-heading font-bold text-[15px] sm:text-base md:text-lg text-forest group-hover:text-botanical transition-colors line-clamp-2 min-h-[2.75rem] md:min-h-[3.15rem] leading-snug">
           <Link href={`/product/${product.slug}`} onClick={handleCardSelect}>
             {product.name}
           </Link>
         </h3>
 
-        {/* Rating row (live review count); review-less products show 0.0 (0). */}
+        {/* Rating & Concern row (matches ProductCard) */}
         <div className="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs text-charcoal">
           <div className="flex items-center text-botanical font-bold gap-1">
             <Star size={12} className="fill-botanical text-botanical flex-shrink-0" />
@@ -132,102 +146,138 @@ export const BoozlivBestsellerCard: React.FC<BoozlivBestsellerCardProps> = ({
           <span className="text-stone-600 font-semibold text-[11px] sm:text-xs">
             ({product.reviewCount})
           </span>
+          {product.healthConcerns[0] && (
+            <>
+              <span className="text-stone-300">|</span>
+              <span className="truncate max-w-[130px] font-medium text-stone-700 text-[11px] sm:text-xs">
+                {product.healthConcerns[0]}
+              </span>
+            </>
+          )}
         </div>
 
-        {/* Pack selector: both options, 60-day featured/default */}
+        {/* Compact single-row segmented variant selector — occupies the exact same
+            vertical slot as the spec badge on sibling cards so row alignment holds */}
         {p30 || p60 ? (
-          <div className="grid grid-cols-1 gap-1.5 pt-1">
+          <div
+            role="radiogroup"
+            aria-label="Select pack size"
+            className="grid grid-cols-2 gap-1 p-0.5 rounded-lg bg-stone-100 border border-stone-200/90"
+          >
             {[p60, p30].filter(Boolean).map((pack) => {
               if (!pack) return null;
               const isThis = selected?.id === pack.id;
               const isSixty = isDayPack(pack.name, 60);
-              const days = packDaysFromName(pack.name);
-              const cpd = days && pack.price ? Math.round(pack.price / days) : null;
               return (
                 <button
                   key={pack.id}
                   type="button"
+                  role="radio"
+                  aria-checked={isThis}
                   onClick={(e) => {
                     e.preventDefault();
                     e.stopPropagation();
                     setSelected(pack);
                   }}
-                  className={`relative flex items-center justify-between gap-2 w-full text-left px-2.5 py-1.5 rounded-lg border text-[11px] sm:text-xs transition-all ${
+                  className={`flex items-center justify-center gap-1 h-7 px-1.5 sm:px-2 rounded-md text-[11px] sm:text-xs font-semibold whitespace-nowrap transition-all duration-150 ${
                     isThis
-                      ? 'border-emerald-600 bg-emerald-50/70 font-bold text-forest'
-                      : 'border-stone-200 bg-stone-50 text-charcoal/80 hover:border-stone-300'
+                      ? 'bg-forest text-white shadow-xs'
+                      : 'text-stone-700 hover:text-forest hover:bg-white/70'
                   }`}
                 >
-                  <span className="min-w-0 truncate">
-                    {isSixty ? '60-Day Course' : '30-Day Pack'}
-                    {isSixty && pricing.valid && (
-                      <span className="ml-1.5 px-1 py-0.5 rounded text-[8px] font-bold bg-emerald-600 text-white uppercase tracking-wide align-middle">
-                        Best Value
-                      </span>
-                    )}
-                  </span>
-                  <span className="flex items-center gap-1.5 shrink-0">
-                    {cpd && <span className="text-emerald-800 font-semibold">₹{cpd}/day</span>}
-                    <span className="font-bold text-forest">
-                      ₹{Math.round(pack.price ?? 0).toLocaleString('en-IN')}
+                  <span>{isSixty ? '60-Day' : '30-Day'}</span>
+                  {isSixty && pricing.valid && (
+                    <span
+                      className={`hidden sm:inline-flex items-center px-1 py-0.5 rounded text-[9px] font-bold uppercase leading-none tracking-wide ${
+                        isThis
+                          ? 'bg-emerald-400/25 text-emerald-100'
+                          : 'bg-emerald-100 text-emerald-800'
+                      }`}
+                    >
+                      Best
                     </span>
-                  </span>
+                  )}
                 </button>
               );
             })}
           </div>
         ) : null}
 
-        {/* Savings message (live-computed) */}
-        {pricing.valid && pricing.savingsVsTwo30 > 0 && (
-          <div className="flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-[11px] sm:text-xs font-semibold text-emerald-900">
-            <Award size={12} className="shrink-0 text-emerald-700" />
-            <span>
-              Save ₹{pricing.savingsVsTwo30.toLocaleString('en-IN')} vs. two 30-day packs.
+        {/* Bottom Price + Quantity Stepper + Add to Cart (anchored identically to ProductCard) */}
+        <div className="mt-auto pt-1 space-y-2 sm:space-y-2.5">
+          {/* Price Row (selected pack) */}
+          <div className="flex items-baseline gap-1.5 sm:gap-2 flex-wrap">
+            <span className="font-heading font-bold text-lg md:text-xl text-forest">
+              ₹{Math.round(selected?.price ?? product.price).toLocaleString('en-IN')}
             </span>
-          </div>
-        )}
-
-        {/* Price Row (selected pack) */}
-        <div className="pt-0.5 flex items-baseline gap-1.5 sm:gap-2 flex-wrap">
-          <span className="font-heading font-bold text-lg md:text-xl text-forest">
-            ₹{Math.round(selected?.price ?? product.price).toLocaleString('en-IN')}
-          </span>
-          {is60Selected && pricing.valid && pricing.price60 > 0 && (
-            <span className="text-[11px] sm:text-sm text-stone-500 font-normal">
-              {perDay ? <span className="text-emerald-700 font-semibold">₹{perDay}/day</span> : null}
-            </span>
-          )}
-        </div>
-
-        {/* Add to Cart (books the chosen pack) */}
-        <div className="pt-1.5">
-          <button
-            onClick={handleQuickAdd}
-            disabled={!product.inStock}
-            aria-label={`Add ${product.name} to cart`}
-            className={`w-full h-9 sm:h-10 inline-flex items-center justify-center gap-1.5 px-3 rounded-lg sm:rounded-xl text-xs sm:text-sm font-bold uppercase tracking-tight whitespace-nowrap transition-all duration-200 shadow-xs active:scale-[0.98] ${
-              !product.inStock
-                ? 'bg-stone-200 text-stone-500 cursor-not-allowed'
-                : isAdded
-                  ? 'bg-forest text-white'
-                  : 'bg-botanical hover:bg-forest text-white'
-            }`}
-          >
-            {!product.inStock ? (
-              <span className="whitespace-nowrap">Out of Stock</span>
-            ) : isAdded ? (
-              <>
-                <Check size={14} className="flex-shrink-0" />
-                <span className="whitespace-nowrap">Added!</span>
-              </>
-            ) : (
-              <>
-                <ShoppingBag size={14} className="flex-shrink-0" />
-                <span className="whitespace-nowrap">Add {is60Selected ? '60-Day' : '30-Day'} to Cart</span>
-              </>
+            {perDay && (
+              <span className="text-[11px] sm:text-xs text-stone-500 font-medium">
+                ₹{perDay}/day
+              </span>
             )}
-          </button>
+            {is60Selected && pricing.valid && pricing.savingsVsTwo30 > 0 && (
+              <span
+                title={`Save ₹${pricing.savingsVsTwo30.toLocaleString('en-IN')} vs. two 30-day packs`}
+                className="text-[11px] sm:text-xs font-bold text-botanical"
+              >
+                Save ₹{pricing.savingsVsTwo30.toLocaleString('en-IN')}
+              </span>
+            )}
+          </div>
+
+          {/* Quantity Stepper + Primary Add to Cart Action Row (same as ProductCard) */}
+          <div className="pt-0.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-1.5 sm:gap-2">
+            {/* Quantity + / - Stepper */}
+            <div className="flex items-center justify-between border border-stone-300 rounded-lg sm:rounded-xl bg-stone-50 overflow-hidden flex-shrink-0 h-8 sm:h-10 w-full sm:w-[84px]">
+              <button
+                onClick={handleDecrement}
+                aria-label="Decrease quantity"
+                className="w-8 sm:w-7 h-full flex items-center justify-center text-stone-700 hover:bg-stone-200 active:scale-90 transition-all disabled:opacity-40"
+                disabled={quantity <= 1 || !product.inStock}
+              >
+                <Minus size={11} />
+              </button>
+              <span className="flex-1 text-center text-xs sm:text-sm font-bold text-forest select-none">
+                {quantity}
+              </span>
+              <button
+                disabled={!product.inStock}
+                onClick={handleIncrement}
+                aria-label="Increase quantity"
+                className="w-8 sm:w-7 h-full flex items-center justify-center text-stone-700 hover:bg-stone-200 active:scale-90 transition-all"
+              >
+                <Plus size={11} />
+              </button>
+            </div>
+
+            {/* Primary Add to Cart CTA Button */}
+            <button
+              onClick={handleQuickAdd}
+              disabled={!product.inStock}
+              aria-label={`Add ${product.name} to cart`}
+              className={`w-full sm:flex-1 min-w-0 h-9 sm:h-10 inline-flex items-center justify-center gap-1.5 px-3 rounded-lg sm:rounded-xl text-xs sm:text-sm font-bold uppercase tracking-tight whitespace-nowrap transition-all duration-200 shadow-xs active:scale-[0.98] ${
+                !product.inStock
+                  ? 'bg-stone-200 text-stone-500 cursor-not-allowed'
+                  : isAdded
+                    ? 'bg-forest text-white'
+                    : 'bg-botanical hover:bg-forest text-white'
+              }`}
+            >
+              {!product.inStock ? (
+                <span className="whitespace-nowrap">Out of Stock</span>
+              ) : isAdded ? (
+                <>
+                  <Check size={14} className="flex-shrink-0" />
+                  <span className="whitespace-nowrap">Added!</span>
+                </>
+              ) : (
+                <>
+                  <ShoppingBag size={14} className="flex-shrink-0" />
+                  <span className="whitespace-nowrap">Add to Cart</span>
+                </>
+              )}
+            </button>
+          </div>
         </div>
       </div>
     </div>

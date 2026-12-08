@@ -22,6 +22,7 @@ export const StickyMobileBar: React.FC<StickyMobileBarProps> = ({ product }) => 
     isAvailable,
     isAdded,
     handleAddToCart,
+    setStickyBarVisible,
   } = usePDP();
 
   const [isVisible, setIsVisible] = useState(false);
@@ -34,6 +35,12 @@ export const StickyMobileBar: React.FC<StickyMobileBarProps> = ({ product }) => 
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  // Keep the inline mobile purchase row and this sticky bar mutually
+  // exclusive so the page never shows two add-to-cart buttons at once.
+  useEffect(() => {
+    setStickyBarVisible(isVisible);
+  }, [isVisible, setStickyBarVisible]);
 
   if (!isVisible) return null;
 

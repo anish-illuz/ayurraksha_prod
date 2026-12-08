@@ -106,10 +106,10 @@ export function isBoozliv30DayPack(item: {
 }
 
 /**
- * COD-fee waiver rule (task 4.2): the flat COD delivery charge is waived for the
- * whole order when a 60-day BoozLiv pack is present (even in a mixed cart); a
- * 30-day-only BoozLiv cart, or any non-BoozLiv cart, keeps the charge. Other
- * products are unaffected.
+ * COD-fee waiver rule (task 4.2, updated 2026-12-08): the flat COD delivery
+ * charge is waived for the whole order when it contains ANY BoozLiv pack
+ * (30-day or 60-day, even in a mixed cart). Non-BoozLiv carts keep the
+ * charge; other products are unaffected.
  */
 export function codFeeWaived(items: Array<{
   product?: { slug?: string };
@@ -117,5 +117,5 @@ export function codFeeWaived(items: Array<{
   variantName?: string | null;
   slug?: string;
 }>): boolean {
-  return items.some(isBoozliv60DayPack);
+  return items.some(isBoozlivLine);
 }

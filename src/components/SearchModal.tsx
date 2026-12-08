@@ -252,11 +252,25 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
                                 ₹{product.regularPrice.toLocaleString('en-IN')}
                               </span>
                             )}
-                            {product.discountPercent > 0 && (
-                              <span className="text-[10px] font-semibold text-botanical">
-                                {product.discountPercent}% OFF
-                              </span>
-                            )}
+                            {(() => {
+                              // Amount-based badge ("Save ₹200"), not a rounded
+                              // percentage, so a 7.7% saving never shows as 8%.
+                              const saveAmount = product.regularPrice > product.price
+                                ? Math.round(product.regularPrice - product.price)
+                                : 0;
+                              if (saveAmount > 0) {
+                                return (
+                                  <span className="text-[10px] font-semibold text-botanical">
+                                    Save ₹{saveAmount.toLocaleString('en-IN')}
+                                  </span>
+                                );
+                              }
+                              return product.discountPercent > 0 ? (
+                                <span className="text-[10px] font-semibold text-botanical">
+                                  {product.discountPercent}% OFF
+                                </span>
+                              ) : null;
+                            })()}
                           </div>
                         </div>
 

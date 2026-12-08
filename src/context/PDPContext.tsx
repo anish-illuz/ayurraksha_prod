@@ -32,6 +32,11 @@ interface PDPContextType {
   isAvailable: boolean;
   isAdded: boolean;
   handleAddToCart: () => void;
+  /** True when the sticky mobile add-to-cart bar is on screen, so the inline
+      mobile purchase row can hide itself and the page never shows two
+      add-to-cart buttons at once. */
+  stickyBarVisible: boolean;
+  setStickyBarVisible: (visible: boolean) => void;
   /** BoozLiv-only derived pricing figures; null for every other product. */
   boozlivPricing: BoozlivPricing | null;
   /** True only for the boozliv product. */
@@ -58,7 +63,12 @@ export const PDPProvider: React.FC<{
         subtitle: (v as any).attributes ? Object.values((v as any).attributes).join(', ') : (formatPackMeasurement(product.specNetQuantity) || ''),
         price: v.price ?? product.price,
         regularPrice: v.regularPrice ?? v.price ?? product.price,
-        discountBadge: v.discountPercent && v.discountPercent > 0 ? `Save ${v.discountPercent}%` : undefined,
+        // Amount-based badge ("Save ₹200"), not a rounded percentage: a 30-day
+        // pack at ₹2,400 vs ₹2,600 is a 7.7% saving, so "Save 8%" misstates it.
+        discountBadge:
+          v.regularPrice && v.price && v.regularPrice > v.price
+            ? `Save ₹${Math.round(v.regularPrice - v.price).toLocaleString('en-IN')}`
+            : undefined,
         isDefault: v.default || idx === 0,
         packCount: 1,
         inStock: v.inStock,
@@ -101,6 +111,9 @@ export const PDPProvider: React.FC<{
 
   const [selectedPackId, setSelectedPackIdState] = useState<string>(defaultPack.id);
   const [quantity, setQuantity] = useState<number>(1);
+  // Shared with the sticky mobile bar: when it is on screen the inline mobile
+  // purchase row hides so the page never shows two add-to-cart buttons at once.
+  const [stickyBarVisible, setStickyBarVisible] = useState(false);
 
   const selectedPack = hasVariants && packOptions.length > 0
     ? (packOptions.find((p) => p.id === selectedPackId) || defaultPack)
@@ -184,6 +197,8 @@ export const PDPProvider: React.FC<{
         isAvailable,
         isAdded,
         handleAddToCart,
+        stickyBarVisible,
+        setStickyBarVisible,
         boozlivPricing,
         isBoozliv,
       }}

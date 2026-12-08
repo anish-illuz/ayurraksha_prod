@@ -88,9 +88,10 @@ export default function CheckoutPage() {
   // - Combo value above ₹5,000 -> 15% OFF (COMBO5000)
   // - Combo value above ₹3,000 -> 10% OFF (COMBO3000)
   //
-  // COD delivery-charge waiver (BoozLiv, task 4.2): when the cart contains a
-  // 60-day BoozLiv pack the flat COD fee is waived for the order (even in a
-  // mixed cart). 30-day-only BoozLiv carts and all other products keep the fee.
+  // COD delivery-charge waiver (BoozLiv, task 4.2, updated 2026-12-08): when
+  // the cart contains ANY BoozLiv pack (30-day or 60-day, even in a mixed
+  // cart) the flat COD fee is waived for the order. Non-BoozLiv carts keep
+  // the fee; other products are unaffected.
   const codWaiverApplies = boozlivCodWaiver;
   const shippingFee = paymentMethod === 'razorpay'
     ? 0
@@ -858,7 +859,7 @@ export default function CheckoutPage() {
                   <div className="flex items-center justify-between text-charcoal-muted">
                     <span>Delivery Charges{paymentMethod === 'cod' ? ' (COD)' : ' (Prepaid)'}</span>
                     {shippingFee === 0 && codWaiverApplies && paymentMethod === 'cod' ? (
-                      <span className="font-bold text-botanical">FREE <span className="text-[11px] text-emerald-700 font-medium">(BoozLiv 60-day waiver)</span></span>
+                      <span className="font-bold text-botanical">FREE <span className="text-[11px] text-emerald-700 font-medium">(BoozLiv waiver)</span></span>
                     ) : shippingFee === 0 ? (
                       <span className="font-bold text-botanical">FREE</span>
                     ) : (

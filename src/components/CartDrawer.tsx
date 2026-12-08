@@ -276,7 +276,7 @@ export const CartDrawer: React.FC = () => {
               <span>Razorpay Verified</span>
               <span>•</span>
               {boozlivCodWaiver ? (
-                <span>UPI / Cards / COD (<span className="font-bold text-emerald-700">COD free — BoozLiv 60-day waiver)</span></span>
+                <span>UPI / Cards / COD (<span className="font-bold text-emerald-700">COD free — BoozLiv waiver</span>)</span>
               ) : (
                 <span>UPI / Cards / COD (+₹{SITE_CONFIG.shipping.codFee} delivery charge)</span>
               )}

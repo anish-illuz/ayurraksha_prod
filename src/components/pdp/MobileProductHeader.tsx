@@ -24,13 +24,13 @@ export const MobileProductHeader: React.FC<MobileProductHeaderProps> = ({ produc
     decrementQuantity,
     currentPrice,
     currentRegularPrice,
-    currentDiscount,
     totalPrice,
     isSecondVariant,
     savingsAmount,
     isAvailable,
     isAdded,
     handleAddToCart,
+    stickyBarVisible,
     boozlivPricing,
     isBoozliv,
   } = usePDP();
@@ -136,8 +136,10 @@ export const MobileProductHeader: React.FC<MobileProductHeaderProps> = ({ produc
         </>
       )}
 
-      {/* Price Box + Quantity Stepper + Add to Cart Action Row */}
-      <div className="space-y-3 pt-3 border-t border-stone-100">
+      {/* Price Box + Quantity Stepper + Add to Cart Action Row. Hidden on
+          mobile while the sticky bottom bar is on screen, so the page never
+          shows two add-to-cart buttons at once (task: duplicate mobile CTA). */}
+      <div className={stickyBarVisible ? 'hidden' : 'space-y-3 pt-3 border-t border-stone-100'}>
         {/* Compact Price Row: Price + Original Price + Savings + Stock */}
         <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1.5">
           <div className="flex items-baseline gap-2">
@@ -151,7 +153,7 @@ export const MobileProductHeader: React.FC<MobileProductHeaderProps> = ({ produc
             )}
             {savingsAmount > 0 && (
               <span className="text-xs font-bold text-emerald-800">
-                You save ₹{savingsAmount.toLocaleString('en-IN')} ({currentDiscount}%)
+                Save ₹{savingsAmount.toLocaleString('en-IN')}
               </span>
             )}
           </div>
@@ -160,6 +162,18 @@ export const MobileProductHeader: React.FC<MobileProductHeaderProps> = ({ produc
             {isAvailable ? 'In Stock • Free shipping on prepaid orders' : 'Out of Stock'}
           </span>
         </div>
+
+        {/* Trust line next to the price (BoozLiv only - COD is free on both
+            packs here; other products still carry the COD delivery charge). */}
+        {isBoozliv && (
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] font-semibold text-forest">
+            <span>Free COD</span>
+            <span aria-hidden className="text-stone-300">•</span>
+            <span>7-day return</span>
+            <span aria-hidden className="text-stone-300">•</span>
+            <span>ships in 24 hrs</span>
+          </div>
+        )}
 
         {/* Quantity Stepper & Add to Cart Controls. Stacked on the smallest
             screens so the Add to Cart button keeps full width; side-by-side

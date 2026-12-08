@@ -215,7 +215,7 @@ export default function CartPage() {
                 {boozlivCodWaiver && (
                   <div className="flex items-center gap-2 rounded-xl bg-emerald-50 border border-emerald-200/70 px-3 py-2 text-[11px] sm:text-xs font-semibold text-emerald-800">
                     <Truck size={14} className="text-emerald-700 shrink-0" />
-                    <span>BoozLiv 60-day in your order: COD delivery charge waived.</span>
+                    <span>BoozLiv in your order: COD delivery charge is free.</span>
                   </div>
                 )}
 

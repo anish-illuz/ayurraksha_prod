@@ -573,11 +573,11 @@ export async function POST(req: Request) {
     // fee as an explicit fee line item so the backend order reconciles with
     // the cash amount due.
     //
-    // BoozLiv COD waiver (task 4.2): when the order contains a 60-day BoozLiv
-    // pack the flat COD delivery charge is waived, so no COD fee line is
-    // recorded and the backend order total equals what the front-end charged
-    // (the fee-free total). 30-day-only or non-BoozLiv COD orders keep the fee
-    // and are unchanged.
+    // BoozLiv COD waiver (task 4.2, updated 2026-12-08): when the order
+    // contains ANY BoozLiv pack (30-day or 60-day) the flat COD delivery
+    // charge is waived, so no COD fee line is recorded and the backend order
+    // total equals what the front-end charged (the fee-free total).
+    // Non-BoozLiv COD orders keep the fee and are unchanged.
     const codWaiver = codFeeWaived(
       orderItems.map((it: any) => ({ slug: it.slug, variantName: it.variantName })),
     );

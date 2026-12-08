@@ -157,11 +157,25 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               ₹{product.regularPrice.toLocaleString('en-IN')}
             </span>
           )}
-          {product.discountPercent > 0 && (
-            <span className="text-[11px] sm:text-xs font-bold text-botanical">
-              {product.discountPercent}% OFF
-            </span>
-          )}
+          {(() => {
+            // Amount-based badge ("Save ₹200"), not a rounded percentage:
+            // ₹2,400 vs ₹2,600 is a 7.7% saving, so "8% OFF" misstates it.
+            const saveAmount = product.regularPrice > product.price
+              ? Math.round(product.regularPrice - product.price)
+              : 0;
+            if (saveAmount > 0) {
+              return (
+                <span className="text-[11px] sm:text-xs font-bold text-botanical">
+                  Save ₹{saveAmount.toLocaleString('en-IN')}
+                </span>
+              );
+            }
+            return product.discountPercent > 0 ? (
+              <span className="text-[11px] sm:text-xs font-bold text-botanical">
+                {product.discountPercent}% OFF
+              </span>
+            ) : null;
+          })()}
         </div>
 
         {/* Quantity Stepper + Primary Add to Cart Action Row.

@@ -37,7 +37,6 @@ export const ProductInfo: React.FC<ProductInfoProps> = ({ product }) => {
     decrementQuantity,
     currentPrice,
     currentRegularPrice,
-    currentDiscount,
     totalPrice,
     isSecondVariant,
     savingsAmount,
@@ -126,15 +125,30 @@ export const ProductInfo: React.FC<ProductInfoProps> = ({ product }) => {
         )}
         {savingsAmount > 0 && (
           <span className="text-xs sm:text-sm font-bold text-emerald-800">
-            You save ₹{savingsAmount.toLocaleString('en-IN')} ({currentDiscount}%)
+            Save ₹{savingsAmount.toLocaleString('en-IN')}
           </span>
         )}
       </div>
 
-      {/* Select Variant Radio Cards - ONLY when backend-configured variants exist */}
+      {/* Trust line next to the price (BoozLiv only - "Free COD" is accurate
+          here because COD is free on both BoozLiv packs; other products still
+          carry the COD delivery charge, so the claim is not shown for them). */}
+      {isBoozliv && (
+        <div className="hidden lg:flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-[13px] font-semibold text-forest">
+          <span>Free COD</span>
+          <span aria-hidden className="text-stone-300">•</span>
+          <span>7-day return</span>
+          <span aria-hidden className="text-stone-300">•</span>
+          <span>ships in 24 hrs</span>
+        </div>
+      )}
+
+      {/* Select Variant Radio Cards - ONLY when backend-configured variants exist.
+          Desktop-only: on mobile the compact MobileProductHeader card owns the
+          pack selector so the page never shows two sets of variant options. */}
       {hasVariants && packOptions.length > 1 && (
         <>
-          <div className="space-y-2.5">
+          <div className="space-y-2.5 hidden lg:block">
             <div className="flex items-center justify-between">
               <label className="text-[11px] font-bold text-charcoal uppercase tracking-wider">
                 Select Variant:
@@ -231,10 +245,12 @@ export const ProductInfo: React.FC<ProductInfoProps> = ({ product }) => {
             </div>
           </div>
 
-          {/* BoozLiv-only: the two-30-day-pack savings callout. Shown only when
-              the live prices produce a positive, accurate saving. */}
+          {/* BoozLiv-only: the two-30-day-pack savings callout. Desktop-only -
+              the compact mobile card already shows it, so the page never
+              repeats the figure. Shown only when the live prices produce a
+              positive, accurate saving. */}
           {isBoozliv && boozBestValue > 0 && (
-            <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-[12px] sm:text-[13px] font-semibold text-emerald-900">
+            <div className="hidden lg:flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-[12px] sm:text-[13px] font-semibold text-emerald-900">
               <Award size={15} className="shrink-0 text-emerald-700" />
               <span>Save ₹{boozBestValue.toLocaleString('en-IN')} vs. two 30-day packs.</span>
             </div>
@@ -262,7 +278,7 @@ export const ProductInfo: React.FC<ProductInfoProps> = ({ product }) => {
 
       {/* Quantity Stepper & Add to Cart Controls */}
       <div className="space-y-2 pt-0.5">
-        <div className="flex items-center gap-2.5">
+        <div className="hidden lg:flex items-center gap-2.5">
           {/* Quantity Selector */}
           {isAvailable && (
             <div className="flex items-center border border-stone-200 rounded-xl bg-white overflow-hidden shadow-2xs">
@@ -355,7 +371,7 @@ export const ProductInfo: React.FC<ProductInfoProps> = ({ product }) => {
               <span className="text-[14px] sm:text-xs font-bold text-black">
                 Cash on Delivery
                 {isBoozliv ? (
-                  <span className="ml-1 font-semibold text-emerald-700">₹{SITE_CONFIG.shipping.codFee} · free on 60-day</span>
+                  <span className="ml-1 font-semibold text-emerald-700">Free COD</span>
                 ) : (
                   <span className="ml-1 font-semibold text-stone-600">(+₹{SITE_CONFIG.shipping.codFee} delivery charge)</span>
                 )}
@@ -380,7 +396,7 @@ export const ProductInfo: React.FC<ProductInfoProps> = ({ product }) => {
               <p><strong>Prepaid Orders:</strong> Free shipping on all prepaid orders anywhere in India.</p>
               <p><strong>7-Day Return:</strong> Unopened packs can be returned within 7 days.</p>
               {isBoozliv ? (
-                <p><strong>Cash on Delivery:</strong> Pay at your doorstep, pan-India. A ₹{SITE_CONFIG.shipping.codFee} delivery charge applies to the 30-day pack and is waived when your order includes the 60-day pack. Transit: 2–4 days metro, 4–6 days non-metro.</p>
+                <p><strong>Cash on Delivery:</strong> Pay at your doorstep, pan-India. COD delivery is free on all BoozLiv packs. Transit: 2–4 days metro, 4–6 days non-metro.</p>
               ) : (
                 <p><strong>Cash on Delivery:</strong> Pay at your doorstep, pan-India. A ₹{SITE_CONFIG.shipping.codFee} delivery charge applies to COD orders. Transit: 2–4 days metro, 4–6 days non-metro.</p>
               )}

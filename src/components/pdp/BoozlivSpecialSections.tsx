@@ -22,9 +22,9 @@ const FEATURED_MAIN_VIDEO: VideoEpisode = {
   badge: 'CLINICAL DISCUSSION & DOCTOR Q&A',
   duration: '12:45 Mins',
   title: 'In-Depth Doctor Consultation: Supporting Liver Health',
-  subtitle: 'Senior Ayurvedic Physician explains how active botanicals like Nilavembu and Keelaneli support liver health and help with fatty liver.',
+  subtitle: 'Senior Ayurvedic Physician explains how active botanicals like Nilavembu and Keelaneli support liver health and help restore appetite.',
   description:
-    'Senior Ayurvedic Physician explains how active botanicals like Nilavembu and Keelaneli support liver health, help with fatty liver, and bring back appetite.',
+    'Senior Ayurvedic Physician explains how active botanicals like Nilavembu and Keelaneli support liver health, and help bring back appetite.',
   isMain: true,
 };
 
@@ -38,7 +38,7 @@ const PLAYLIST_EPISODES: VideoEpisode[] = [
     title: 'Understanding Fatty Liver - Dr. Consultation',
     subtitle: 'Early signs of sluggish metabolism and lifestyle factors.',
     description:
-      'A clinical overview of early liver-wellness signs and how an Ayurvedic liver-support formulation helps with fatty liver.',
+      'A clinical overview of early liver-wellness signs and how an Ayurvedic liver-support formulation supports liver health.',
   },
   {
     id: 'episode-2',
@@ -84,8 +84,8 @@ export const BoozlivClinicalResearch: React.FC = () => (
           Backed by Human Clinical Findings
         </h2>
         <p className="text-white/80 text-xs sm:text-sm font-sans leading-relaxed">
-          Studied in human cohorts for supporting liver health, helping with fatty
-          liver, and bringing back appetite as part of a complete 60-day protocol.
+          Studied in human cohorts for supporting liver health and
+          bringing back appetite as part of a complete 60-day protocol.
         </p>
       </div>
 
@@ -132,7 +132,7 @@ export const BoozlivVideoHub: React.FC = () => {
           </h2>
           <p className="text-xs sm:text-sm text-charcoal/75 font-sans leading-relaxed max-w-2xl mx-auto">
             Discover clinical discussions on Ayurvedic liver-support formulation and verified video
-            testimonials explaining how Boozliv supports liver health, helps with fatty liver, and brings
+            testimonials explaining how Boozliv supports liver health and brings
             back appetite.
           </p>
         </div>

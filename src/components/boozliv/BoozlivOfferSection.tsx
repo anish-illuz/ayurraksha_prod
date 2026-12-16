@@ -34,6 +34,7 @@ import {
   ChevronDown,
 } from 'lucide-react';
 import { useCart } from '@/lib/cartContext';
+import { BoozlivClinicalResearch } from '@/components/pdp/BoozlivSpecialSections';
 import {
   BOOZLIV_SLUG,
   computeBoozlivPricing,
@@ -740,6 +741,11 @@ export const BoozlivOfferSection: React.FC<BoozlivLandingProps> = ({
           </div>
         </div>
       </section>
+
+      {/* CLINICAL FINDINGS BANNER (reused from BoozLiv PDP) */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-2 sm:pt-4">
+        <BoozlivClinicalResearch />
+      </div>
 
       {/* SECTION 3: WHY CHOOSE BOOZLIV? */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 py-14 sm:py-[72px]">

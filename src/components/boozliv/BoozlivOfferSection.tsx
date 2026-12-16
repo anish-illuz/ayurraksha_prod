@@ -620,11 +620,7 @@ export const BoozlivOfferSection: React.FC<BoozlivLandingProps> = ({
               >
                 <ShoppingBag size={17} className="shrink-0" />
                 <span className="tabular-nums truncate">
-                  {adding
-                    ? 'Adding...'
-                    : isAvailable
-                      ? `Add to Cart • ${formatINR(total)}`
-                      : 'Out of Stock'}
+                  {adding ? 'Adding...' : isAvailable ? 'Add to Cart' : 'Out of Stock'}
                 </span>
               </button>
 

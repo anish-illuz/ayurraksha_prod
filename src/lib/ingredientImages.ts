@@ -187,9 +187,9 @@ const PRODUCT_OVERRIDES: Record<string, IngredientImageEntry[]> = {
   'boozliv': [
     { src: '/images/ingredients/products/boozliv/wedelia-calendulacea-kesaraja.jpg', keys: ['karicalai', 'wedelia calendulacea', 'wedelia', 'kesaraja'] },
     { src: '/images/ingredients/products/boozliv/phyllanthus-niruri-bhumyamalaki.jpg', keys: ['keezhanelli', 'phyllanthus niruri', 'keelanelli', 'bhumyamalaki'] },
-    { src: '/images/ingredients/products/boozliv/piper-nigrum-marica.jpg', keys: ['milagu', 'black pepper', 'piper nigrum', 'marica'] },
-    { src: '/images/ingredients/products/boozliv/aegle-marmelos-bilva.jpg', keys: ['shombu', 'vilvaver', 'bael', 'aegle marmelos', 'bilva'] },
-    { src: '/images/ingredients/products/boozliv/andrographis-paniculata-kalmegh.jpg', keys: ['nilavembu', 'andrographis paniculata', 'andrographis', 'kalmegh'] },
+    { src: '/images/ingredients/products/boozliv/piper-nigrum-marica-v2.jpg', keys: ['milagu', 'black pepper', 'piper nigrum', 'marica'] },
+    { src: '/images/ingredients/products/boozliv/aegle-marmelos-bilva-v2.jpg', keys: ['shombu', 'vilvaver', 'bael', 'aegle marmelos', 'bilva'] },
+    { src: '/images/ingredients/products/boozliv/andrographis-paniculata-kalmegh-v2.jpg', keys: ['nilavembu', 'andrographis paniculata', 'andrographis', 'kalmegh'] },
   ],
   'divine-healing-oil': [
     { src: '/images/ingredients/products/divine-healing-oil/turmeric.jpg', keys: ['turmeric', 'haridra', 'curcuma longa'] },

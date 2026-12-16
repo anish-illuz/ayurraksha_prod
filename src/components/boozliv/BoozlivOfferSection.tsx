@@ -70,21 +70,21 @@ const HERB_CARDS = [
     name: 'Milagu (Black Pepper)',
     latin: 'Piper nigrum',
     desc: 'Supports digestive fire and complements herbal absorption.',
-    img: '/images/ingredients/products/boozliv/piper-nigrum-marica.jpg',
+    img: '/images/ingredients/products/boozliv/piper-nigrum-marica-v2.jpg',
   },
   {
     num: 'Herb 04',
     name: 'Shombu & Vilvaver',
     latin: 'Aegle marmelos (Bael Root)',
     desc: 'Aromatic root and seed pairing for gentle digestive balance.',
-    img: '/images/ingredients/products/boozliv/aegle-marmelos-bilva.jpg',
+    img: '/images/ingredients/products/boozliv/aegle-marmelos-bilva-v2.jpg',
   },
   {
     num: 'Herb 05',
     name: 'Nilavembu',
     latin: 'Andrographis paniculata',
     desc: 'Bitter botanical traditionally used to support liver wellness and appetite.',
-    img: '/images/ingredients/products/boozliv/andrographis-paniculata-kalmegh.jpg',
+    img: '/images/ingredients/products/boozliv/andrographis-paniculata-kalmegh-v2.jpg',
   },
 ];
 

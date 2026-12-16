@@ -427,9 +427,9 @@ export const BoozlivOfferSection: React.FC<BoozlivLandingProps> = ({
             </a>
 
             {/* Product Title & Short Description */}
-            <div className="flex flex-col gap-1">
-              <h1 className="font-serif text-[32px] leading-[38px] sm:text-[44px] sm:leading-[50px] font-bold tracking-tight text-[#26352D]">
-                {product.name}
+            <div className="flex flex-col gap-1.5">
+              <h1 className="font-serif text-[28px] leading-[34px] sm:text-[38px] sm:leading-[44px] font-bold tracking-tight text-[#26352D]">
+                BoozLiv – Ayurvedic Liver Detox &amp; Support Syrup
               </h1>
               <p className="text-base leading-relaxed text-[#464744] max-w-prose">
                 Our best-selling Ayurvedic Proprietary Medicine in pre-measured 10 ml syrup sachets, crafted with traditional botanicals for daily liver wellness.

@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const product = await fetchDynamicProduct(BOOZLIV_SLUG);
   if (!product) return {};
 
-  const title = 'BoozLiv — Ayurvedic Proprietary Medicine for Liver Health | AyurRaksha';
+  const title = 'BoozLiv – Ayurvedic Liver Detox & Support Syrup | AyurRaksha';
   const description = product.shortDescription
     ? product.shortDescription.slice(0, 160)
     : 'Our best-selling Ayurvedic Proprietary Medicine in pre-measured 10 ml syrup sachets, crafted with traditional botanicals for daily liver wellness.';

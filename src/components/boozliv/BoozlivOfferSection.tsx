@@ -590,7 +590,7 @@ export const BoozlivOfferSection: React.FC<BoozlivLandingProps> = ({
 
             {/* Quantity + Primary Add to Cart + Buy Now */}
             <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex items-center rounded-full border border-[#D6D3CD] bg-white h-12 px-2">
+              <div className="inline-flex items-center rounded-full border border-[#D6D3CD] bg-white h-12 px-1.5 sm:px-2 shrink-0">
                 <button
                   type="button"
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
@@ -599,7 +599,7 @@ export const BoozlivOfferSection: React.FC<BoozlivLandingProps> = ({
                 >
                   <Minus size={16} />
                 </button>
-                <span className="w-9 text-center text-base font-semibold tabular-nums">
+                <span className="w-7 sm:w-9 text-center text-base font-semibold tabular-nums">
                   {quantity}
                 </span>
                 <button
@@ -616,10 +616,10 @@ export const BoozlivOfferSection: React.FC<BoozlivLandingProps> = ({
                 type="button"
                 disabled={!isAvailable || adding}
                 onClick={() => addSelectedToCart(false)}
-                className="flex-1 min-w-[200px] h-12 inline-flex items-center justify-center gap-2 rounded-full bg-[#17362B] text-white px-6 sm:px-8 text-sm font-semibold hover:bg-[#2E4D41] disabled:bg-stone-300 disabled:text-stone-500 transition-colors"
+                className="flex-1 min-w-0 h-12 inline-flex items-center justify-center gap-2 rounded-full bg-[#17362B] text-white px-4 sm:px-8 text-sm font-semibold hover:bg-[#2E4D41] disabled:bg-stone-300 disabled:text-stone-500 transition-colors whitespace-nowrap"
               >
-                <ShoppingBag size={17} />
-                <span className="tabular-nums">
+                <ShoppingBag size={17} className="shrink-0" />
+                <span className="tabular-nums truncate">
                   {adding
                     ? 'Adding...'
                     : isAvailable
@@ -632,7 +632,7 @@ export const BoozlivOfferSection: React.FC<BoozlivLandingProps> = ({
                 type="button"
                 disabled={!isAvailable || adding}
                 onClick={() => addSelectedToCart(true)}
-                className="h-12 inline-flex items-center justify-center rounded-full border border-[#17362B] bg-white text-[#17362B] px-6 text-sm font-semibold hover:bg-[#ECF2ED] disabled:opacity-50 transition-colors"
+                className="w-full sm:w-auto h-12 inline-flex items-center justify-center rounded-full border border-[#17362B] bg-white text-[#17362B] px-6 text-sm font-semibold hover:bg-[#ECF2ED] disabled:opacity-50 transition-colors shrink-0"
               >
                 Buy Now
               </button>
@@ -666,14 +666,14 @@ export const BoozlivOfferSection: React.FC<BoozlivLandingProps> = ({
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') handlePincodeCheck();
                   }}
-                  placeholder="Enter 6-digit pincode (e.g. 600058)"
+                  placeholder="Enter 6-digit pincode"
                   aria-label="Enter delivery pincode"
-                  className="flex-1 rounded-lg border border-[#D6D3CD] bg-[#FAF9F5] px-3 py-2 text-sm text-[#26352D] focus:border-[#17362B] focus:outline-none"
+                  className="flex-1 min-w-0 w-full rounded-lg border border-[#D6D3CD] bg-[#FAF9F5] px-3 py-2 text-sm text-[#26352D] focus:border-[#17362B] focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={handlePincodeCheck}
-                  className="rounded-lg border border-[#17362B] text-[#17362B] px-4 py-2 text-sm font-semibold hover:bg-[#ECF2ED] transition-colors"
+                  className="shrink-0 rounded-lg border border-[#17362B] text-[#17362B] px-4 py-2 text-sm font-semibold hover:bg-[#ECF2ED] transition-colors"
                 >
                   Check
                 </button>
